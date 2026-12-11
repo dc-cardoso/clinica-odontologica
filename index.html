@@ -1,0 +1,1746 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gestão de Clínica Odontológica</title>
+<meta name="description" content="Sistema completo de gestão para clínica odontológica: agenda, pacientes, prontuário, financeiro, estoque, laboratório, documentos, nota fiscal e automação de WhatsApp.">
+<style>
+:root{
+  --teal:#0d7a8c;--teal-dark:#095a68;--teal-soft:#e3f2f5;--blue:#1565c0;
+  --ink:#17323a;--muted:#5d7680;--line:#d7e5e9;--bg:#f2f7f8;--card:#fff;
+  --ok:#1b8a4b;--warn:#c77700;--bad:#c0392b;--radius:14px;
+  --shadow:0 2px 10px rgba(9,60,72,.08);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.45}
+button{font:inherit;cursor:pointer}
+input,select,textarea{font:inherit;width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink)}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--teal);outline-offset:0;border-color:var(--teal)}
+label{font-size:12.5px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px}
+a{color:var(--teal)}
+.hidden{display:none!important}
+/* ---------- login ---------- */
+#login-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(150deg,#07333d 0%,#0d7a8c 60%,#12a3b8 100%)}
+.login-card{background:#fff;border-radius:20px;box-shadow:0 18px 50px rgba(0,0,0,.28);width:100%;max-width:430px;padding:34px 32px}
+.login-logo{text-align:center;margin-bottom:8px}
+.login-logo img{max-height:110px;max-width:260px;object-fit:contain}
+.login-mark{width:64px;height:64px;margin:0 auto 10px;border-radius:18px;background:var(--teal-soft);display:flex;align-items:center;justify-content:center;font-size:32px}
+.login-card h1{font-size:21px;text-align:center;color:var(--teal-dark)}
+.login-card .sub{text-align:center;color:var(--muted);font-size:13.5px;margin:4px 0 22px}
+.login-card .field{margin-bottom:14px}
+.setup-box{background:#fff8e6;border:1px solid #f0d48a;border-radius:12px;padding:14px 16px;font-size:13.5px;margin-bottom:16px}
+.setup-box b{color:#8a5d00}
+.setup-box ol{margin:8px 0 0 18px}
+.setup-box code{background:#fff;border:1px solid #e8d9a8;border-radius:5px;padding:1px 5px;font-size:12.5px;word-break:break-all}
+.forgot{background:none;border:none;color:var(--teal);font-size:13.5px;padding:0;margin-top:12px}
+.forgot:hover{text-decoration:underline}
+/* ---------- botões ---------- */
+.btn{display:inline-flex;align-items:center;gap:7px;background:var(--teal);color:#fff;border:none;border-radius:10px;padding:10px 18px;font-weight:600;font-size:14px;transition:background .15s}
+.btn:hover{background:var(--teal-dark)}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.btn.block{width:100%;justify-content:center}
+.btn.ghost{background:#fff;color:var(--teal-dark);border:1px solid var(--line)}
+.btn.ghost:hover{background:var(--teal-soft)}
+.btn.danger{background:var(--bad)}
+.btn.danger:hover{background:#96281b}
+.btn.small{padding:6px 12px;font-size:13px;border-radius:8px}
+.btn.whats{background:#1faa55}
+.btn.whats:hover{background:#178a44}
+/* ---------- layout app ---------- */
+#app{display:flex;min-height:100vh}
+#sidebar{width:238px;flex:0 0 238px;background:linear-gradient(180deg,#07333d,#0a4a58);color:#dff2f5;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow-y:auto}
+.side-brand{padding:20px 18px 14px;text-align:center;border-bottom:1px solid rgba(255,255,255,.12)}
+.side-brand img{max-height:74px;max-width:180px;object-fit:contain;background:#fff;border-radius:10px;padding:4px}
+.side-brand .mark{font-size:34px}
+.side-brand h2{font-size:15.5px;color:#fff;margin-top:8px;line-height:1.3}
+.side-brand p{font-size:11.5px;color:#9fc6cf}
+#nav{flex:1;padding:12px 10px}
+#nav button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:none;color:#cfe8ec;padding:10px 12px;border-radius:10px;font-size:14px;margin-bottom:2px}
+#nav button:hover{background:rgba(255,255,255,.09);color:#fff}
+#nav button.active{background:var(--teal);color:#fff;font-weight:600}
+#nav .badge{margin-left:auto;background:#e8a13a;color:#3a2700;font-size:11px;font-weight:700;border-radius:20px;padding:1px 8px}
+.side-user{padding:14px 16px;border-top:1px solid rgba(255,255,255,.12);font-size:13px}
+.side-user .who{font-weight:700;color:#fff}
+.side-user .role{color:#9fc6cf;font-size:12px;text-transform:capitalize}
+.side-user button{margin-top:9px;width:100%;background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:9px;padding:8px}
+.side-user button:hover{background:rgba(255,255,255,.2)}
+#main{flex:1;min-width:0;padding:24px 26px 60px;max-width:1280px;margin:0 auto;width:100%}
+.page-head{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-bottom:18px}
+.page-head h1{font-size:23px;color:var(--teal-dark)}
+.page-head .spacer{flex:1}
+.page-head p{width:100%;color:var(--muted);font-size:13.5px;margin-top:-6px}
+#mobile-bar{display:none}
+/* ---------- cartões e tabelas ---------- */
+.grid{display:grid;gap:16px}
+.grid.c4{grid-template-columns:repeat(4,1fr)}
+.grid.c3{grid-template-columns:repeat(3,1fr)}
+.grid.c2{grid-template-columns:repeat(2,1fr)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px}
+.card h3{font-size:15px;color:var(--teal-dark);margin-bottom:12px}
+.stat .num{font-size:27px;font-weight:800;color:var(--teal-dark)}
+.stat .lbl{color:var(--muted);font-size:12.5px;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.stat.alert .num{color:var(--bad)}
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius);background:#fff;box-shadow:var(--shadow)}
+table{width:100%;border-collapse:collapse;font-size:14px;min-width:560px}
+th{text-align:left;background:var(--teal-soft);color:var(--teal-dark);font-size:12px;text-transform:uppercase;letter-spacing:.04em;padding:10px 12px;white-space:nowrap}
+td{padding:10px 12px;border-top:1px solid #e8f0f2;vertical-align:middle}
+tr:hover td{background:#f7fbfc}
+.pill{display:inline-block;padding:2px 10px;border-radius:20px;font-size:12px;font-weight:700;white-space:nowrap}
+.pill.ok{background:#e2f4e8;color:var(--ok)}
+.pill.warn{background:#fdf0d8;color:var(--warn)}
+.pill.bad{background:#fbe4e1;color:var(--bad)}
+.pill.info{background:var(--teal-soft);color:var(--teal-dark)}
+.pill.grey{background:#eceff1;color:#546e7a}
+.empty{text-align:center;color:var(--muted);padding:38px 18px}
+.empty .big{font-size:36px;margin-bottom:8px}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:14px}
+.toolbar .grow{flex:1;min-width:180px}
+.toolbar .w180{width:180px}.toolbar .w150{width:150px}
+.alert-list{list-style:none}
+.alert-list li{padding:9px 0;border-top:1px solid #eef4f5;display:flex;gap:9px;align-items:flex-start;font-size:14px}
+.alert-list li:first-child{border-top:none}
+.money{font-variant-numeric:tabular-nums;white-space:nowrap}
+.right{text-align:right}
+.muted{color:var(--muted);font-size:13px}
+/* ---------- agenda ---------- */
+.week-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:10px}
+.day-col{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px;min-height:150px}
+.day-col.today{border-color:var(--teal);box-shadow:0 0 0 2px var(--teal-soft)}
+.day-col h4{font-size:12.5px;color:var(--muted);text-transform:uppercase;margin-bottom:8px}
+.day-col h4 b{color:var(--teal-dark);font-size:15px}
+.appt{background:var(--teal-soft);border-left:4px solid var(--teal);border-radius:8px;padding:7px 9px;margin-bottom:7px;font-size:12.5px;cursor:pointer}
+.appt:hover{filter:brightness(.97)}
+.appt .t{font-weight:800;color:var(--teal-dark)}
+.appt.st-confirmado{border-color:var(--ok);background:#e6f5ec}
+.appt.st-atendido{border-color:#90a4ae;background:#eceff1;opacity:.75}
+.appt.st-faltou{border-color:var(--bad);background:#fbe4e1}
+.appt.st-cancelado{border-color:#b0bec5;background:#f5f5f5;opacity:.6;text-decoration:line-through}
+/* ---------- odontograma ---------- */
+.odo{display:flex;flex-direction:column;gap:8px;align-items:center;padding:8px 0}
+.odo-row{display:flex;gap:4px;flex-wrap:wrap;justify-content:center}
+.tooth{width:40px;height:48px;border:2px solid var(--line);border-radius:9px;background:#fff;font-size:11px;font-weight:700;color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+.tooth .sym{font-size:16px;line-height:1}
+.tooth:hover{border-color:var(--teal)}
+.tooth.s-carie{background:#fbe4e1;border-color:var(--bad);color:var(--bad)}
+.tooth.s-restaurado{background:#e3f0fb;border-color:var(--blue);color:var(--blue)}
+.tooth.s-ausente{background:#eceff1;border-color:#90a4ae;color:#78909c}
+.tooth.s-implante{background:#efe7fb;border-color:#7e57c2;color:#7e57c2}
+.tooth.s-coroa{background:#fdf0d8;border-color:var(--warn);color:var(--warn)}
+.tooth.s-tratamento{background:#fff3e0;border-color:#ef6c00;color:#ef6c00}
+.legend{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;font-size:12px;color:var(--muted);margin-top:8px}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.dot{width:12px;height:12px;border-radius:4px;border:1.5px solid var(--line);display:inline-block}
+/* ---------- laboratório pipeline ---------- */
+.pipeline{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.pipe-col{background:#eef5f6;border-radius:12px;padding:12px;min-height:140px}
+.pipe-col h4{font-size:13px;color:var(--teal-dark);margin-bottom:10px;text-transform:uppercase;letter-spacing:.03em}
+.lab-card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:11px;margin-bottom:9px;font-size:13px;box-shadow:var(--shadow)}
+.lab-card.late{border-color:var(--bad);background:#fff7f6}
+/* ---------- modal / toast ---------- */
+#modal-back{position:fixed;inset:0;background:rgba(6,40,48,.55);display:none;align-items:flex-start;justify-content:center;z-index:60;overflow-y:auto;padding:22px 14px}
+#modal-back.open{display:flex}
+.modal{background:#fff;border-radius:16px;width:100%;max-width:640px;padding:24px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.modal.wide{max-width:860px}
+.modal h2{font-size:18px;color:var(--teal-dark);margin-bottom:16px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.form-grid .full{grid-column:1/-1}
+.modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;flex-wrap:wrap}
+.check{display:flex;align-items:center;gap:9px;font-size:14px;font-weight:500;color:var(--ink)}
+.check input{width:auto}
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(80px);background:#07333d;color:#fff;padding:13px 22px;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.3);z-index:80;transition:transform .25s;max-width:92vw;text-align:center;font-size:14px}
+#toast.show{transform:translateX(-50%) translateY(0)}
+#toast.err{background:var(--bad)}
+.img-preview{max-width:100%;max-height:180px;border:1px solid var(--line);border-radius:10px;object-fit:contain;background:#fafcfc}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.tabs button{background:#fff;border:1px solid var(--line);border-radius:20px;padding:7px 16px;font-size:13.5px;font-weight:600;color:var(--muted)}
+.tabs button.active{background:var(--teal);color:#fff;border-color:var(--teal)}
+.kv{display:grid;grid-template-columns:170px 1fr;gap:7px 14px;font-size:14px}
+.kv dt{color:var(--muted);font-weight:600}
+.doc-preview{border:1px solid var(--line);border-radius:12px;padding:26px;background:#fff;white-space:pre-wrap;font-family:Georgia,serif;font-size:15px;line-height:1.65}
+.doc-preview img.letterhead{width:100%;margin-bottom:14px}
+.doc-preview img.logo{max-height:80px;margin-bottom:10px}
+@media(max-width:1020px){.grid.c4{grid-template-columns:repeat(2,1fr)}.week-grid{grid-template-columns:repeat(2,1fr)}.pipeline{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:760px){
+  #sidebar{position:fixed;left:-260px;top:0;z-index:70;transition:left .25s;box-shadow:0 0 40px rgba(0,0,0,.35)}
+  #sidebar.open{left:0}
+  #mobile-bar{display:flex;align-items:center;gap:12px;background:#07333d;color:#fff;padding:12px 16px;position:sticky;top:0;z-index:50}
+  #mobile-bar button{background:none;border:none;color:#fff;font-size:22px;padding:2px 6px}
+  #mobile-bar b{font-size:15px}
+  #main{padding:18px 14px 50px}
+  .grid.c3,.grid.c2{grid-template-columns:1fr}
+  .form-grid{grid-template-columns:1fr}
+  .kv{grid-template-columns:1fr}
+  .week-grid{grid-template-columns:1fr}
+  .pipeline{grid-template-columns:1fr}
+  table{min-width:480px}
+}
+</style>
+</head>
+<body>
+
+<!-- ================= LOGIN ================= -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-logo" id="login-logo"><div class="login-mark">🦷</div></div>
+    <h1 id="login-clinic-name">Clínica Odontológica</h1>
+    <p class="sub">Sistema de gestão da clínica — acesso da equipe</p>
+    <div id="setup-box" class="setup-box hidden"></div>
+    <form id="login-form">
+      <div class="field"><label for="login-email">E-mail</label>
+        <input id="login-email" type="email" autocomplete="username" required placeholder="voce@clinica.com.br"></div>
+      <div class="field"><label for="login-pass">Senha</label>
+        <input id="login-pass" type="password" autocomplete="current-password" required placeholder="Sua senha"></div>
+      <button class="btn block" id="login-btn" type="submit">Entrar</button>
+    </form>
+    <button class="forgot" id="forgot-btn" type="button">Esqueci minha senha</button>
+    <p class="muted" style="margin-top:16px;font-size:12.5px">Não há cadastro público. As contas são criadas pelo administrador da clínica em “Equipe e acessos”.</p>
+  </div>
+</div>
+
+<!-- ================= APP ================= -->
+<div id="mobile-bar" class="hidden">
+  <button id="menu-btn" aria-label="Abrir menu">☰</button><b id="mobile-title">Clínica Odontológica</b>
+</div>
+<div id="app" class="hidden">
+  <aside id="sidebar">
+    <div class="side-brand">
+      <div id="side-logo"><div class="mark">🦷</div></div>
+      <h2 id="side-clinic-name">Clínica Odontológica</h2>
+      <p>Gestão completa da clínica</p>
+    </div>
+    <nav id="nav"></nav>
+    <div class="side-user">
+      <div class="who" id="side-user-name">—</div>
+      <div class="role" id="side-user-role">—</div>
+      <button id="logout-btn" type="button">Sair</button>
+    </div>
+  </aside>
+  <main id="main"></main>
+</div>
+
+<div id="modal-back"><div class="modal" id="modal-box"></div></div>
+<div id="toast"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+"use strict";
+/* =====================================================================
+   CONFIGURAÇÃO — leia antes do primeiro uso
+   =====================================================================
+   1) ADMIN_EMAIL: troque pelo e-mail REAL da pessoa administradora
+      da clínica. É esse e-mail que terá acesso total no primeiro login.
+   2) Crie a conta dessa pessoa no console do Firebase:
+      Authentication > Users > Add user, com o MESMO e-mail acima e
+      uma senha forte (mínimo 6 caracteres). Nenhuma senha fica neste
+      arquivo — a senha é conferida pelo servidor do Google.
+   3) Publique este arquivo (GitHub Pages ou servidor da clínica) e
+      entre com o e-mail/senha criados. No primeiro login, o sistema
+      cria o perfil de Administrador automaticamente.
+   4) Dentro do sistema, em Configurações > Equipe e acessos, o
+      administrador cadastra dentistas e recepção. Ninguém de fora
+      consegue criar conta sozinho: não existe cadastro público.
+   ===================================================================== */
+const ADMIN_EMAIL = "danielcardoso050@gmail.com";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCIkkWTzDsNjKW3k5ZzlKuG3RSgY3f9Te0",
+  authDomain: "clinica-odontologica-42190.firebaseapp.com",
+  projectId: "clinica-odontologica-42190",
+  storageBucket: "clinica-odontologica-42190.firebasestorage.app",
+  messagingSenderId: "755498552826",
+  appId: "1:755498552826:web:e4838814e7a92aa09de843"
+};
+
+/* ================= utilidades (funções puras) ================= */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,9);
+const todayISO=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const addDays=(iso,n)=>{const d=new Date(iso+"T12:00:00");d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)};
+const fmtDate=iso=>iso?iso.slice(8,10)+"/"+iso.slice(5,7)+"/"+iso.slice(0,4):"—";
+const fmtMoney=v=>(Number(v)||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+const parseMoney=s=>{if(typeof s==="number")return s;const n=parseFloat(String(s||"").replace(/[^\d,.-]/g,"").replace(/\.(?=\d{3})/g,"").replace(",","."));return isNaN(n)?0:n};
+const onlyDigits=s=>String(s||"").replace(/\D/g,"");
+const fmtPhone=s=>{const d=onlyDigits(s);if(d.length===11)return`(${d.slice(0,2)}) ${d.slice(2,7)}-${d.slice(7)}`;if(d.length===10)return`(${d.slice(0,2)}) ${d.slice(2,6)}-${d.slice(6)}`;return s||"—"};
+const ageOf=birth=>{if(!birth)return null;const b=new Date(birth+"T12:00:00"),n=new Date();let a=n.getFullYear()-b.getFullYear();if(n<new Date(n.getFullYear(),b.getMonth(),b.getDate()))a--;return a};
+const timeToMin=t=>{const[h,m]=String(t||"0:0").split(":").map(Number);return h*60+(m||0)};
+/* conflito de agenda: mesmo dentista, mesmo dia, horários sobrepostos */
+function hasConflict(appts,cand,ignoreId){
+  const c0=timeToMin(cand.time),c1=c0+(Number(cand.duration)||30);
+  return appts.some(a=>a.id!==ignoreId&&a.dentistId===cand.dentistId&&a.date===cand.date&&a.status!=="cancelado"&&
+    timeToMin(a.time)<c1&&c0<timeToMin(a.time)+(Number(a.duration)||30));
+}
+/* chave de deduplicação da fila de WhatsApp */
+const whatsKey=(type,refId,extra)=>type+"|"+refId+"|"+(extra||"");
+function queueNewMessages(existing,candidates){
+  const seen=new Set(existing.map(m=>m.key));
+  return candidates.filter(c=>!seen.has(c.key));
+}
+/* validação de arquivo de backup */
+function validateBackup(obj){
+  if(!obj||typeof obj!=="object")return{ok:false,error:"Arquivo inválido: não é um backup reconhecido."};
+  if(obj.app!=="clinica-odontologica"||!obj.data||typeof obj.data!=="object")
+    return{ok:false,error:"Arquivo inválido: não foi gerado por este sistema."};
+  const need=["patients","appointments","financial","inventory","lab_orders","documents","invoices","procedures","whatsapp_messages","users"];
+  for(const k of need)if(!Array.isArray(obj.data[k]))return{ok:false,error:"Backup incompleto: falta a coleção "+k+"."};
+  return{ok:true};
+}
+if(typeof window!=="undefined")window.__clinicaTest={hasConflict,queueNewMessages,validateBackup,whatsKey,parseMoney};
+
+/* ================= estado ================= */
+const COLLECTIONS={users:"users",patients:"patients",appointments:"appointments",clinical_notes:"notes",
+  treatments:"treatments",financial:"financial",inventory:"inventory",stock_moves:"moves",
+  lab_orders:"lab",documents:"documents",invoices:"invoices",procedures:"procedures",
+  whatsapp_messages:"whatsapp",odontogram:"odontogram"};
+const S={clinic:{},users:[],patients:[],appointments:[],notes:[],treatments:[],financial:[],
+  inventory:[],moves:[],lab:[],documents:[],invoices:[],procedures:[],whatsapp:[],odontogram:[]};
+let authUser=null,profile=null,db=null,auth=null,unsubs=[],currentView="painel",viewParam=null;
+const isAdmin=()=>profile&&profile.role==="administrador";
+const isDentist=()=>profile&&profile.role==="dentista";
+const isReception=()=>profile&&profile.role==="recepcao";
+const roleLabel=r=>({administrador:"Administrador",dentista:"Dentista",recepcao:"Recepção"})[r]||r;
+/* REGRA DO ADMINISTRADOR: só dentistas cadastrados entram nas listas clínicas */
+const dentists=()=>S.users.filter(u=>u.role==="dentista"&&u.active!==false);
+const userById=id=>S.users.find(u=>u.id===id);
+const patientById=id=>S.patients.find(p=>p.id===id);
+const procById=id=>S.procedures.find(p=>p.id===id);
+const clinicName=()=>S.clinic.name||"Clínica Odontológica";
+
+/* ================= toast / modal ================= */
+let toastTimer=null;
+function toast(msg,isErr){const t=$("#toast");t.textContent=msg;t.className="show"+(isErr?" err":"");
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.className="",4200)}
+function openModal(html,wide){const b=$("#modal-box");b.className="modal"+(wide?" wide":"");b.innerHTML=html;
+  $("#modal-back").classList.add("open")}
+function closeModal(){$("#modal-back").classList.remove("open");$("#modal-box").innerHTML=""}
+$("#modal-back").addEventListener("click",e=>{if(e.target.id==="modal-back")closeModal()});
+function confirmBox(title,text,okLabel){
+  return new Promise(res=>{
+    openModal(`<h2>${esc(title)}</h2><p>${esc(text)}</p>
+      <div class="modal-actions"><button class="btn ghost" id="cf-no">Cancelar</button>
+      <button class="btn danger" id="cf-yes">${esc(okLabel||"Confirmar")}</button></div>`);
+    $("#cf-no").onclick=()=>{closeModal();res(false)};
+    $("#cf-yes").onclick=()=>{closeModal();res(true)};
+  });
+}
+const field=(label,inner,full)=>`<div class="${full?"full":""}"><label>${esc(label)}</label>${inner}</div>`;
+const inp=(name,val,type,attrs)=>`<input name="${name}" type="${type||"text"}" value="${esc(val??"")}" ${attrs||""}>`;
+const sel=(name,options,val)=>`<select name="${name}">${options.map(o=>{
+  const v=Array.isArray(o)?o[0]:o,l=Array.isArray(o)?o[1]:o;
+  return`<option value="${esc(v)}" ${String(v)===String(val??"")?"selected":""}>${esc(l)}</option>`}).join("")}</select>`;
+const formData=form=>Object.fromEntries(new FormData(form).entries());
+function dentistOptions(selected,placeholder){
+  const ds=dentists();
+  if(!ds.length)return`<option value="">Nenhum dentista cadastrado ainda</option>`;
+  return`<option value="">${esc(placeholder||"Selecione o dentista")}</option>`+
+    ds.map(d=>`<option value="${d.id}" ${d.id===selected?"selected":""}>${esc(d.name)}${d.cro?" — CRO "+esc(d.cro):""}</option>`).join("");
+}
+const noDentistNotice=`<div class="empty"><div class="big">👩‍⚕️</div>
+  <p><b>Nenhum dentista cadastrado ainda.</b></p>
+  <p class="muted">O administrador não atende pacientes nem assina documentos.<br>
+  Cadastre o(a) dentista em Configurações &gt; Equipe e acessos para liberar esta função.</p></div>`;
+
+/* ================= Firebase / autenticação ================= */
+function initFirebase(){
+  if(typeof firebase==="undefined"){toast("Não foi possível carregar o Firebase. Verifique a internet e recarregue a página.",true);return false}
+  firebase.initializeApp(firebaseConfig);
+  auth=firebase.auth();db=firebase.firestore();
+  db.enablePersistence({synchronizeTabs:true}).catch(()=>{});
+  return true;
+}
+function showSetupBox(){
+  const box=$("#setup-box");
+  if(ADMIN_EMAIL==="troque-por-seu-email@exemplo.com"){
+    box.classList.remove("hidden");
+    box.innerHTML=`<b>Primeiro acesso — configuração pendente</b>
+      <ol>
+        <li>Abra este arquivo e troque <code>ADMIN_EMAIL</code> pelo e-mail real do administrador da clínica.</li>
+        <li>No console do Firebase, em <b>Authentication &gt; Users</b>, crie a conta com esse mesmo e-mail e uma senha forte.</li>
+        <li>Publique o arquivo e entre com esse e-mail e senha. O perfil de Administrador é criado automaticamente no primeiro login.</li>
+      </ol>`;
+  }else box.classList.add("hidden");
+}
+async function loadProfile(user){
+  const ref=db.collection("users").doc(user.uid);
+  const snap=await ref.get();
+  if(snap.exists)return{id:user.uid,...snap.data()};
+  if(user.email&&user.email.toLowerCase()===ADMIN_EMAIL.toLowerCase()){
+    const p={name:"Administrador",email:user.email,role:"administrador",active:true,createdAt:new Date().toISOString()};
+    await ref.set(p);return{id:user.uid,...p};
+  }
+  return null;
+}
+function startListeners(){
+  stopListeners();
+  const cfgRef=db.collection("config").doc("clinic");
+  unsubs.push(cfgRef.onSnapshot(s=>{S.clinic=s.exists?s.data():{};applyBranding();renderIfIdle()},
+    e=>toast("Erro ao ler configurações: "+e.message,true)));
+  for(const[coll,key]of Object.entries(COLLECTIONS)){
+    unsubs.push(db.collection(coll).onSnapshot(snap=>{
+      S[key]=snap.docs.map(d=>({id:d.id,...d.data()}));
+      renderIfIdle();
+    },e=>toast("Erro ao sincronizar "+coll+": "+e.message,true)));
+  }
+}
+function stopListeners(){unsubs.forEach(u=>{try{u()}catch(e){}});unsubs=[]}
+let renderQueued=false;
+function renderIfIdle(){
+  if($("#modal-back").classList.contains("open"))return;
+  if(renderQueued)return;renderQueued=true;
+  setTimeout(()=>{renderQueued=false;if(profile)render()},60);
+}
+const save=(coll,obj)=>db.collection(coll).doc(obj.id).set(obj);
+const removeDoc=(coll,id)=>db.collection(coll).doc(id).delete();
+async function guarded(fn,okMsg){
+  try{await fn();if(okMsg)toast(okMsg);return true}
+  catch(e){toast("Não foi possível salvar: "+(e.message||e),true);return false}
+}
+function applyBranding(){
+  document.title=clinicName()+" — Gestão";
+  $("#login-clinic-name").textContent=clinicName();
+  $("#side-clinic-name").textContent=clinicName();
+  $("#mobile-title").textContent=clinicName();
+  const logo=S.clinic.logo;
+  $("#login-logo").innerHTML=logo?`<img src="${logo}" alt="Logo da clínica">`:`<div class="login-mark">🦷</div>`;
+  $("#side-logo").innerHTML=logo?`<img src="${logo}" alt="Logo da clínica">`:`<div class="mark">🦷</div>`;
+}
+$("#login-form").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const email=$("#login-email").value.trim(),pass=$("#login-pass").value;
+  const btn=$("#login-btn");btn.disabled=true;btn.textContent="Entrando…";
+  try{await auth.signInWithEmailAndPassword(email,pass)}
+  catch(err){
+    const map={"auth/invalid-credential":"E-mail ou senha incorretos.","auth/user-not-found":"Conta não encontrada. Peça ao administrador para criar seu acesso.",
+      "auth/wrong-password":"Senha incorreta.","auth/too-many-requests":"Muitas tentativas. Aguarde alguns minutos e tente de novo.",
+      "auth/network-request-failed":"Sem conexão com a internet."};
+    toast(map[err.code]||("Não foi possível entrar: "+err.message),true);
+  }finally{btn.disabled=false;btn.textContent="Entrar"}
+});
+$("#forgot-btn").addEventListener("click",async()=>{
+  const email=$("#login-email").value.trim();
+  if(!email){toast("Digite seu e-mail no campo acima e toque em “Esqueci minha senha”.",true);return}
+  try{await auth.sendPasswordResetEmail(email);toast("Enviamos um link de redefinição de senha para "+email+".")}
+  catch(err){toast("Não foi possível enviar: "+err.message,true)}
+});
+$("#logout-btn").addEventListener("click",async()=>{stopListeners();await auth.signOut()});
+$("#menu-btn").addEventListener("click",()=>$("#sidebar").classList.toggle("open"));
+async function onAuthChanged(user){
+  authUser=user;
+  if(!user){profile=null;stopListeners();
+    $("#app").classList.add("hidden");$("#mobile-bar").classList.add("hidden");
+    $("#login-screen").classList.remove("hidden");showSetupBox();return}
+  try{
+    profile=await loadProfile(user);
+    if(!profile){
+      toast("Sua conta existe, mas ainda não tem perfil na clínica. Peça ao administrador para cadastrar você em Equipe e acessos.",true);
+      await auth.signOut();return;
+    }
+    if(profile.active===false){toast("Seu acesso está desativado. Fale com o administrador.",true);await auth.signOut();return}
+    $("#login-screen").classList.add("hidden");
+    $("#app").classList.remove("hidden");$("#mobile-bar").classList.remove("hidden");
+    $("#side-user-name").textContent=profile.name||profile.email;
+    $("#side-user-role").textContent=roleLabel(profile.role);
+    startListeners();buildNav();render();
+    setTimeout(()=>generateWhatsQueue(true),2500);
+  }catch(e){toast("Erro ao entrar: "+e.message,true)}
+}
+
+/* ================= navegação e permissões ================= */
+const VIEWS=[
+  ["painel","🏠","Painel do dia",["administrador","dentista","recepcao"]],
+  ["agenda","📅","Agenda",["administrador","dentista","recepcao"]],
+  ["pacientes","🧑","Pacientes",["administrador","dentista","recepcao"]],
+  ["tratamentos","🦷","Tratamentos e orçamentos",["administrador","dentista"]],
+  ["financeiro","💰","Financeiro",["administrador","dentista","recepcao"]],
+  ["estoque","📦","Estoque",["administrador","recepcao"]],
+  ["laboratorio","🧪","Laboratório",["administrador","dentista","recepcao"]],
+  ["documentos","📄","Documentos",["administrador","dentista"]],
+  ["notas","🧾","Notas fiscais",["administrador","recepcao"]],
+  ["whatsapp","💬","WhatsApp",["administrador","recepcao","dentista"]],
+  ["relatorios","📊","Relatórios",["administrador","dentista"]],
+  ["config","⚙️","Configurações",["administrador"]]
+];
+const canView=v=>{const item=VIEWS.find(x=>x[0]===v);return item&&profile&&item[3].includes(profile.role)};
+function buildNav(){
+  const pending=S.whatsapp.filter(m=>m.status==="pendente").length;
+  $("#nav").innerHTML=VIEWS.filter(v=>canView(v[0])).map(v=>
+    `<button data-view="${v[0]}" class="${currentView===v[0]?"active":""}">${v[1]} ${v[2]}`+
+    (v[0]==="whatsapp"&&pending?`<span class="badge">${pending}</span>`:"")+`</button>`).join("");
+  $$("#nav button").forEach(b=>b.onclick=()=>{currentView=b.dataset.view;viewParam=null;
+    $("#sidebar").classList.remove("open");buildNav();render()});
+}
+function go(view,param){currentView=view;viewParam=param??null;buildNav();render();window.scrollTo(0,0)}
+function render(){
+  if(!profile)return;
+  if(!canView(currentView))currentView="painel";
+  buildNav();
+  const fn={painel:vPainel,agenda:vAgenda,pacientes:vPacientes,tratamentos:vTratamentos,
+    financeiro:vFinanceiro,estoque:vEstoque,laboratorio:vLaboratorio,documentos:vDocumentos,
+    notas:vNotas,whatsapp:vWhatsApp,relatorios:vRelatorios,config:vConfig}[currentView];
+  $("#main").innerHTML=fn?fn():"";
+  if(window.__afterRender){const f=window.__afterRender;window.__afterRender=null;f()}
+}
+const head=(title,sub,actions)=>`<div class="page-head"><h1>${esc(title)}</h1><div class="spacer"></div>${actions||""}${sub?`<p>${esc(sub)}</p>`:""}</div>`;
+
+/* ================= painel do dia ================= */
+function vPainel(){
+  const t=todayISO();
+  const appts=S.appointments.filter(a=>a.date===t&&a.status!=="cancelado")
+    .sort((a,b)=>a.time.localeCompare(b.time));
+  const overdue=S.financial.filter(f=>f.type==="receber"&&f.status==="aberto"&&f.dueDate<t);
+  const lowStock=S.inventory.filter(i=>(Number(i.qty)||0)<=(Number(i.minQty)||0));
+  const expiring=S.inventory.filter(i=>i.expiry&&i.expiry<=addDays(t,30)&&i.expiry>=t);
+  const lateLab=S.lab.filter(l=>l.status!=="instalado"&&l.deadline&&l.deadline<t);
+  const pendingWhats=S.whatsapp.filter(m=>m.status==="pendente");
+  const bdays=S.patients.filter(p=>p.birth&&p.birth.slice(5)===t.slice(5));
+  const receivedMonth=S.financial.filter(f=>f.type==="receber"&&f.status==="pago"&&(f.paidDate||"").startsWith(t.slice(0,7)))
+    .reduce((s,f)=>s+(Number(f.amount)||0),0);
+  const alerts=[];
+  overdue.forEach(f=>alerts.push(`💸 <b>${esc(patientById(f.patientId)?.name||f.description||"Cobrança")}</b> — ${fmtMoney(f.amount)} vencido em ${fmtDate(f.dueDate)}`));
+  lateLab.forEach(l=>alerts.push(`🧪 Trabalho de laboratório atrasado: <b>${esc(l.workType)}</b> de ${esc(patientById(l.patientId)?.name||"")} (prazo ${fmtDate(l.deadline)})`));
+  lowStock.forEach(i=>alerts.push(`📦 Estoque baixo: <b>${esc(i.name)}</b> — ${i.qty} ${esc(i.unit||"un")} (mínimo ${i.minQty})`));
+  expiring.forEach(i=>alerts.push(`⏳ Vencendo: <b>${esc(i.name)}</b> em ${fmtDate(i.expiry)}`));
+  bdays.forEach(p=>alerts.push(`🎂 Aniversário hoje: <b>${esc(p.name)}</b>`));
+  if(pendingWhats.length)alerts.push(`💬 <b>${pendingWhats.length}</b> mensagem(ns) de WhatsApp aguardando envio.`);
+  if(!dentists().length)alerts.push(`👩‍⚕️ Nenhum dentista cadastrado ainda — cadastre em Configurações &gt; Equipe e acessos para liberar agenda e documentos.`);
+  return head("Painel do dia","Resumo de "+fmtDate(t)+" — "+clinicName())+`
+  <div class="grid c4" style="margin-bottom:16px">
+    <div class="card stat"><div class="num">${appts.length}</div><div class="lbl">Atendimentos hoje</div></div>
+    <div class="card stat ${overdue.length?"alert":""}"><div class="num">${fmtMoney(overdue.reduce((s,f)=>s+(Number(f.amount)||0),0))}</div><div class="lbl">Recebíveis vencidos</div></div>
+    <div class="card stat"><div class="num">${fmtMoney(receivedMonth)}</div><div class="lbl">Recebido no mês</div></div>
+    <div class="card stat ${pendingWhats.length?"alert":""}"><div class="num">${pendingWhats.length}</div><div class="lbl">WhatsApp pendentes</div></div>
+  </div>
+  <div class="grid c2">
+    <div class="card"><h3>📅 Agenda de hoje</h3>
+      ${appts.length?`<ul class="alert-list">${appts.map(a=>`<li><span class="pill info">${esc(a.time)}</span>
+        <span><b>${esc(patientById(a.patientId)?.name||"Paciente")}</b> — ${esc(a.procedure||"Consulta")}<br>
+        <span class="muted">${esc(userById(a.dentistId)?.name||"")} · ${statusPill(a.status)}</span></span></li>`).join("")}</ul>`
+      :`<p class="muted">Nenhum atendimento agendado para hoje.</p>`}
+      <div style="margin-top:14px"><button class="btn small" onclick="go('agenda')">Abrir agenda</button></div>
+    </div>
+    <div class="card"><h3>⚠️ Alertas</h3>
+      ${alerts.length?`<ul class="alert-list">${alerts.map(a=>`<li><span>${a}</span></li>`).join("")}</ul>`
+      :`<p class="muted">Nenhum alerta no momento. Tudo em ordem. ✅</p>`}
+    </div>
+  </div>`;
+}
+const statusPill=s=>({agendado:'<span class="pill info">Agendado</span>',confirmado:'<span class="pill ok">Confirmado</span>',
+  atendido:'<span class="pill grey">Atendido</span>',faltou:'<span class="pill bad">Faltou</span>',
+  cancelado:'<span class="pill grey">Cancelado</span>'}[s]||esc(s));
+
+/* ================= agenda ================= */
+let agendaWeekStart=null,agendaDentistFilter="";
+function mondayOf(iso){const d=new Date(iso+"T12:00:00");const dow=(d.getDay()+6)%7;d.setDate(d.getDate()-dow);return d.toISOString().slice(0,10)}
+function vAgenda(){
+  if(!agendaWeekStart)agendaWeekStart=mondayOf(todayISO());
+  if(isDentist())agendaDentistFilter=profile.id;
+  const days=[...Array(7)].map((_,i)=>addDays(agendaWeekStart,i));
+  const dayNames=["Segunda","Terça","Quarta","Quinta","Sexta","Sábado","Domingo"];
+  const list=S.appointments.filter(a=>days.includes(a.date)&&(!agendaDentistFilter||a.dentistId===agendaDentistFilter));
+  return head("Agenda","Semana de "+fmtDate(days[0])+" a "+fmtDate(days[6]),
+    `<button class="btn" onclick="apptForm()">+ Novo agendamento</button>`)+`
+  <div class="toolbar">
+    <button class="btn ghost small" onclick="agendaWeekStart=addDays(agendaWeekStart,-7);render()">← Semana anterior</button>
+    <button class="btn ghost small" onclick="agendaWeekStart=mondayOf(todayISO());render()">Hoje</button>
+    <button class="btn ghost small" onclick="agendaWeekStart=addDays(agendaWeekStart,7);render()">Próxima semana →</button>
+    <div class="w180"><label>Dentista</label>
+      <select onchange="agendaDentistFilter=this.value;render()" ${isDentist()?"disabled":""}>
+        <option value="">Todos os dentistas</option>
+        ${dentists().map(d=>`<option value="${d.id}" ${d.id===agendaDentistFilter?"selected":""}>${esc(d.name)}</option>`).join("")}
+      </select></div>
+  </div>
+  ${!dentists().length?`<div class="card">${noDentistNotice}</div>`:`
+  <div class="week-grid">${days.map((d,i)=>`
+    <div class="day-col ${d===todayISO()?"today":""}">
+      <h4>${dayNames[i]}<br><b>${fmtDate(d).slice(0,5)}</b></h4>
+      ${list.filter(a=>a.date===d).sort((a,b)=>a.time.localeCompare(b.time)).map(a=>`
+        <div class="appt st-${esc(a.status)}" onclick="apptForm('${a.id}')">
+          <span class="t">${esc(a.time)}</span> ${esc(patientById(a.patientId)?.name||"Paciente")}<br>
+          <span class="muted">${esc(a.procedure||"Consulta")} · ${esc(userById(a.dentistId)?.name||"")}</span>
+          ${a.whatsConfirmed?'<br><span class="pill ok">WhatsApp confirmado</span>':""}
+        </div>`).join("")||'<p class="muted" style="font-size:12px">Sem atendimentos</p>'}
+    </div>`).join("")}
+  </div>`}`;
+}
+function apptForm(id){
+  if(!dentists().length){openModal(`<h2>Novo agendamento</h2>${noDentistNotice}
+    <div class="modal-actions"><button class="btn ghost" onclick="closeModal()">Fechar</button></div>`);return}
+  const a=S.appointments.find(x=>x.id===id)||{date:todayISO(),time:"09:00",duration:30,status:"agendado",
+    dentistId:isDentist()?profile.id:""};
+  openModal(`<h2>${id?"Editar agendamento":"Novo agendamento"}</h2>
+  <form id="appt-f"><div class="form-grid">
+    ${field("Paciente *",`<select name="patientId" required><option value="">Selecione o paciente</option>
+      ${S.patients.slice().sort((x,y)=>x.name.localeCompare(y.name)).map(p=>
+        `<option value="${p.id}" ${p.id===a.patientId?"selected":""}>${esc(p.name)}</option>`).join("")}</select>`,true)}
+    ${field("Dentista *",`<select name="dentistId" required ${isDentist()?"disabled":""}>${dentistOptions(a.dentistId)}</select>`)}
+    ${field("Procedimento",inp("procedure",a.procedure,"text",'list="proc-list" placeholder="Ex.: Limpeza (profilaxia)"')+
+      `<datalist id="proc-list">${S.procedures.map(p=>`<option value="${esc(p.name)}">`).join("")}</datalist>`)}
+    ${field("Data *",inp("date",a.date,"date","required"))}
+    ${field("Hora *",inp("time",a.time,"time","required"))}
+    ${field("Duração (min)",inp("duration",a.duration,"number",'min="5" step="5"'))}
+    ${field("Status",sel("status",[["agendado","Agendado"],["confirmado","Confirmado"],["atendido","Atendido"],["faltou","Faltou"],["cancelado","Cancelado"]],a.status))}
+    ${field("Observações",`<textarea name="notes" rows="2">${esc(a.notes||"")}</textarea>`,true)}
+  </div>
+  <div class="modal-actions">
+    ${id?`<button type="button" class="btn danger" onclick="deleteAppt('${id}')">Excluir</button>`:""}
+    <button type="button" class="btn ghost" onclick="closeModal()">Cancelar</button>
+    <button class="btn" type="submit">Salvar</button>
+  </div></form>`);
+  $("#appt-f").onsubmit=async e=>{
+    e.preventDefault();const d=formData(e.target);
+    if(isDentist())d.dentistId=profile.id;
+    if(!d.patientId||!d.dentistId){toast("Selecione paciente e dentista.",true);return}
+    const obj={...a,...d,id:a.id||uid(),duration:Number(d.duration)||30};
+    if(hasConflict(S.appointments,obj,obj.id)){
+      toast("Conflito de horário: este dentista já tem atendimento nesse período.",true);return}
+    if(await guarded(()=>save("appointments",obj),"Agendamento salvo.")){closeModal();render();generateWhatsQueue(true)}
+  };
+}
+async function deleteAppt(id){
+  if(await confirmBox("Excluir agendamento","Deseja excluir este agendamento?","Excluir"))
+    if(await guarded(()=>removeDoc("appointments",id),"Agendamento excluído.")){closeModal();render()}
+}
+
+/* ================= pacientes ================= */
+let patientSearch="";
+function vPacientes(){
+  if(viewParam)return vPacienteFicha(viewParam);
+  const q=patientSearch.toLowerCase();
+  const list=S.patients.filter(p=>!q||p.name.toLowerCase().includes(q)||onlyDigits(p.phone).includes(onlyDigits(q)))
+    .sort((a,b)=>a.name.localeCompare(b.name));
+  return head("Pacientes",S.patients.length+" paciente(s) cadastrado(s)",
+    `<button class="btn" onclick="patientForm()">+ Novo paciente</button>`)+`
+  <div class="toolbar"><div class="grow"><label>Buscar por nome ou telefone</label>
+    <input value="${esc(patientSearch)}" placeholder="Digite para buscar…" oninput="patientSearch=this.value;render();const i=this;i.focus();i.setSelectionRange(i.value.length,i.value.length)"></div></div>
+  ${list.length?`<div class="table-wrap"><table><thead><tr><th>Nome</th><th>Telefone / WhatsApp</th><th>Idade</th><th>Convênio</th><th>Último atendimento</th><th></th></tr></thead>
+    <tbody>${list.map(p=>{const last=S.appointments.filter(a=>a.patientId===p.id&&a.status==="atendido")
+        .sort((a,b)=>b.date.localeCompare(a.date))[0];
+      return`<tr><td><b>${esc(p.name)}</b>${p.optIn?' <span class="pill ok">WhatsApp ok</span>':""}</td>
+      <td>${fmtPhone(p.phone)}</td><td>${ageOf(p.birth)??"—"}</td><td>${esc(p.insurance||"Particular")}</td>
+      <td>${last?fmtDate(last.date):"—"}</td>
+      <td class="right"><button class="btn ghost small" onclick="go('pacientes','${p.id}')">Abrir ficha</button></td></tr>`}).join("")}
+    </tbody></table></div>`
+  :`<div class="card"><div class="empty"><div class="big">🧑</div><p>Nenhum paciente encontrado.</p>
+     <p class="muted">Cadastre o primeiro paciente para começar a usar agenda, prontuário e lembretes.</p></div></div>`}`;
+}
+function patientForm(id){
+  const p=S.patients.find(x=>x.id===id)||{};
+  const convenios=(S.clinic.convenios||[]).filter(Boolean);
+  openModal(`<h2>${id?"Editar paciente":"Novo paciente"}</h2>
+  <form id="pat-f"><div class="form-grid">
+    ${field("Nome completo *",inp("name",p.name,"text","required"),true)}
+    ${field("Telefone / WhatsApp (com DDD) *",inp("phone",p.phone,"tel",'required placeholder="(61) 99999-9999"'))}
+    ${field("E-mail",inp("email",p.email,"email"))}
+    ${field("Data de nascimento",inp("birth",p.birth,"date"))}
+    ${field("CPF",inp("cpf",p.cpf,"text",'placeholder="000.000.000-00"'))}
+    ${field("Convênio",sel("insurance",["Particular",...convenios],p.insurance||"Particular"))}
+    ${field("Carteirinha do convênio",inp("insuranceCard",p.insuranceCard))}
+    ${field("Endereço",inp("address",p.address),true)}
+    ${field("Anamnese / condições de saúde",`<textarea name="anamnesis" rows="3" placeholder="Diabetes, hipertensão, medicamentos em uso…">${esc(p.anamnesis||"")}</textarea>`,true)}
+    ${field("Alergias",inp("allergies",p.allergies,"text",'placeholder="Ex.: penicilina, látex"'),true)}
+    <div class="full"><label class="check"><input type="checkbox" name="optIn" ${p.optIn?"checked":""}>
+      Paciente autorizou receber mensagens de WhatsApp da clínica (confirmações e lembretes) — consentimento LGPD</label></div>
+  </div>
+  <div class="modal-actions">
+    ${id&&isAdmin()?`<button type="button" class="btn danger" onclick="deletePatient('${id}')">Excluir</button>`:""}
+    <button type="button" class="btn ghost" onclick="closeModal()">Cancelar</button>
+    <button class="btn" type="submit">Salvar</button>
+  </div></form>`,true);
+  $("#pat-f").onsubmit=async e=>{
+    e.preventDefault();const d=formData(e.target);
+    if(onlyDigits(d.phone).length<10){toast("Informe o telefone com DDD (10 ou 11 dígitos).",true);return}
+    const obj={...p,...d,id:p.id||uid(),optIn:!!d.optIn,createdAt:p.createdAt||new Date().toISOString()};
+    if(await guarded(()=>save("patients",obj),"Paciente salvo.")){closeModal();render();generateWhatsQueue(true)}
+  };
+}
+async function deletePatient(id){
+  if(await confirmBox("Excluir paciente","Excluir o cadastro deste paciente? O histórico clínico e financeiro permanece registrado.","Excluir"))
+    if(await guarded(()=>removeDoc("patients",id),"Paciente excluído.")){closeModal();go("pacientes")}
+}
+function vPacienteFicha(id){
+  const p=patientById(id);
+  if(!p)return head("Paciente não encontrado","",`<button class="btn ghost" onclick="go('pacientes')">← Voltar</button>`);
+  const appts=S.appointments.filter(a=>a.patientId===id).sort((a,b)=>b.date.localeCompare(a.date));
+  const notes=S.notes.filter(n=>n.patientId===id).sort((a,b)=>(b.date||"").localeCompare(a.date||""));
+  const treats=S.treatments.filter(t=>t.patientId===id).sort((a,b)=>(b.date||"").localeCompare(a.date||""));
+  const fins=S.financial.filter(f=>f.patientId===id).sort((a,b)=>(b.dueDate||"").localeCompare(a.dueDate||""));
+  const canClinical=isAdmin()||isDentist();
+  return head(p.name,(ageOf(p.birth)!=null?ageOf(p.birth)+" anos · ":"")+fmtPhone(p.phone),
+    `<button class="btn ghost" onclick="go('pacientes')">← Pacientes</button>
+     <button class="btn ghost" onclick="patientForm('${p.id}')">Editar cadastro</button>
+     <button class="btn" onclick="apptForm()">+ Agendar</button>`)+`
+  <div class="grid c2">
+    <div class="card"><h3>Dados do paciente</h3><dl class="kv">
+      <dt>Telefone</dt><dd>${fmtPhone(p.phone)} ${p.optIn?'<span class="pill ok">autorizou WhatsApp</span>':'<span class="pill grey">sem autorização de WhatsApp</span>'}</dd>
+      <dt>E-mail</dt><dd>${esc(p.email||"—")}</dd>
+      <dt>Nascimento</dt><dd>${fmtDate(p.birth)}</dd>
+      <dt>CPF</dt><dd>${esc(p.cpf||"—")}</dd>
+      <dt>Convênio</dt><dd>${esc(p.insurance||"Particular")}${p.insuranceCard?" · "+esc(p.insuranceCard):""}</dd>
+      <dt>Endereço</dt><dd>${esc(p.address||"—")}</dd>
+      ${canClinical?`<dt>Anamnese</dt><dd>${esc(p.anamnesis||"—")}</dd>
+      <dt>Alergias</dt><dd>${p.allergies?`<b style="color:var(--bad)">${esc(p.allergies)}</b>`:"—"}</dd>`:""}
+    </dl></div>
+    <div class="card"><h3>Histórico de atendimentos</h3>
+      ${appts.length?`<ul class="alert-list">${appts.slice(0,10).map(a=>`<li><span>${fmtDate(a.date)} ${esc(a.time)} — <b>${esc(a.procedure||"Consulta")}</b>
+        <span class="muted">(${esc(userById(a.dentistId)?.name||"")})</span> ${statusPill(a.status)}</span></li>`).join("")}</ul>`
+      :`<p class="muted">Nenhum atendimento registrado.</p>`}
+    </div>
+  </div>
+  ${canClinical?`
+  <div class="card" style="margin-top:16px"><h3>🦷 Odontograma <span class="muted" style="font-weight:400">(toque no dente para alterar a condição)</span></h3>
+    ${odontogramHtml(p.id)}
+    <div class="legend">
+      <span><i class="dot" style="background:#fff"></i>Sadio</span>
+      <span><i class="dot" style="background:#fbe4e1"></i>Cárie</span>
+      <span><i class="dot" style="background:#e3f0fb"></i>Restaurado</span>
+      <span><i class="dot" style="background:#fdf0d8"></i>Coroa</span>
+      <span><i class="dot" style="background:#efe7fb"></i>Implante</span>
+      <span><i class="dot" style="background:#fff3e0"></i>Em tratamento</span>
+      <span><i class="dot" style="background:#eceff1"></i>Ausente</span>
+    </div>
+  </div>
+  <div class="grid c2" style="margin-top:16px">
+    <div class="card"><h3>📝 Evolução clínica</h3>
+      <form id="note-f"><div class="form-grid">
+        ${field("Data",inp("date",todayISO(),"date"))}
+        ${field("Dentista",`<select name="dentistId">${dentistOptions(isDentist()?profile.id:"")}</select>`)}
+        ${field("Registro",`<textarea name="text" rows="3" required placeholder="Procedimento realizado, materiais, orientações…"></textarea>`,true)}
+      </div><div class="modal-actions"><button class="btn small" type="submit">Registrar evolução</button></div></form>
+      ${notes.length?`<ul class="alert-list">${notes.map(n=>`<li><span><b>${fmtDate(n.date)}</b> — ${esc(n.text)}
+        <br><span class="muted">${esc(userById(n.dentistId)?.name||"")}</span></span></li>`).join("")}</ul>`
+      :`<p class="muted">Nenhuma evolução registrada.</p>`}
+    </div>
+    <div class="card"><h3>🦷 Planos de tratamento</h3>
+      ${treats.length?`<ul class="alert-list">${treats.map(t=>`<li><span><b>${esc(t.title||"Plano")}</b> — ${fmtMoney(t.total)}
+        ${treatStatusPill(t.status)}<br><span class="muted">${fmtDate(t.date)} · ${esc(userById(t.dentistId)?.name||"")}</span></span></li>`).join("")}</ul>`
+      :`<p class="muted">Nenhum plano de tratamento.</p>`}
+      <div style="margin-top:12px"><button class="btn small ghost" onclick="go('tratamentos')">Ver tratamentos e orçamentos</button></div>
+      <h3 style="margin-top:20px">💰 Financeiro do paciente</h3>
+      ${fins.length?`<ul class="alert-list">${fins.slice(0,8).map(f=>`<li><span>${esc(f.description||"Cobrança")} — <b class="money">${fmtMoney(f.amount)}</b>
+        ${finStatusPill(f)}<br><span class="muted">Vencimento ${fmtDate(f.dueDate)}</span></span></li>`).join("")}</ul>`
+      :`<p class="muted">Nenhuma cobrança registrada.</p>`}
+    </div>
+  </div>`:`<div class="card" style="margin-top:16px"><p class="muted">Prontuário e evolução clínica são visíveis apenas para dentistas e administrador.</p></div>`}
+  ${canClinical?`<script>document.getElementById('note-f').onsubmit=async e=>{e.preventDefault();
+    const d=formData(e.target);if(!d.dentistId){toast('Selecione o dentista responsável.',true);return}
+    if(await guarded(()=>save('clinical_notes',{id:uid(),patientId:'${p.id}',...d}),'Evolução registrada.'))render()}<\/script>`:""}`;
+}
+const treatStatusPill=s=>({orcamento:'<span class="pill warn">Orçamento</span>',aprovado:'<span class="pill ok">Aprovado</span>',
+  andamento:'<span class="pill info">Em andamento</span>',concluido:'<span class="pill grey">Concluído</span>',
+  cancelado:'<span class="pill bad">Cancelado</span>'}[s]||esc(s||""));
+const finStatusPill=f=>f.status==="pago"?'<span class="pill ok">Pago</span>':
+  (f.dueDate<todayISO()?'<span class="pill bad">Vencido</span>':'<span class="pill warn">Em aberto</span>');
+const TOOTH_STATES=["sadio","carie","restaurado","coroa","implante","tratamento","ausente"];
+const TOOTH_SYM={sadio:"🦷",carie:"●",restaurado:"■",coroa:"◆",implante:"⬢",tratamento:"◐",ausente:"✕"};
+function odontogramHtml(patientId){
+  const doc=S.odontogram.find(o=>o.id===patientId)||{teeth:{}};
+  const row=teeth=>`<div class="odo-row">${teeth.map(n=>{
+    const st=doc.teeth[n]||"sadio";
+    return`<button type="button" class="tooth s-${st}" title="Dente ${n} — ${st}" onclick="cycleTooth('${patientId}','${n}')">
+      <span class="sym">${TOOTH_SYM[st]}</span>${n}</button>`}).join("")}</div>`;
+  return`<div class="odo">
+    ${row([18,17,16,15,14,13,12,11,21,22,23,24,25,26,27,28])}
+    ${row([48,47,46,45,44,43,42,41,31,32,33,34,35,36,37,38])}
+  </div>`;
+}
+async function cycleTooth(patientId,tooth){
+  const doc=S.odontogram.find(o=>o.id===patientId)||{id:patientId,teeth:{}};
+  const cur=doc.teeth[tooth]||"sadio";
+  const next=TOOTH_STATES[(TOOTH_STATES.indexOf(cur)+1)%TOOTH_STATES.length];
+  const teeth={...doc.teeth,[tooth]:next};
+  await guarded(()=>save("odontogram",{id:patientId,patientId,teeth,updatedAt:new Date().toISOString()}));
+  render();
+}
+
+/* ================= tratamentos e orçamentos ================= */
+function vTratamentos(){
+  const list=S.treatments.filter(t=>!isDentist()||t.dentistId===profile.id)
+    .sort((a,b)=>(b.date||"").localeCompare(a.date||""));
+  return head("Tratamentos e orçamentos","Planos de tratamento, aprovação e geração de cobrança",
+    `<button class="btn" onclick="treatmentForm()">+ Novo plano / orçamento</button>`)+`
+  ${list.length?`<div class="table-wrap"><table><thead><tr><th>Paciente</th><th>Plano</th><th>Dentista</th><th>Data</th><th>Total</th><th>Status</th><th></th></tr></thead>
+    <tbody>${list.map(t=>`<tr><td><b>${esc(patientById(t.patientId)?.name||"—")}</b></td>
+      <td>${esc(t.title||"Plano de tratamento")}<br><span class="muted">${(t.items||[]).map(i=>esc(i.name)).join(", ")}</span></td>
+      <td>${esc(userById(t.dentistId)?.name||"—")}</td><td>${fmtDate(t.date)}</td>
+      <td class="money"><b>${fmtMoney(t.total)}</b></td><td>${treatStatusPill(t.status)}</td>
+      <td class="right"><button class="btn ghost small" onclick="treatmentForm('${t.id}')">Abrir</button></td></tr>`).join("")}
+    </tbody></table></div>`
+  :`<div class="card"><div class="empty"><div class="big">🦷</div><p>Nenhum plano de tratamento ainda.</p>
+     <p class="muted">Crie um orçamento com os procedimentos da tabela; ao aprovar, o sistema gera as parcelas no financeiro.</p></div></div>`}`;
+}
+let treatItems=[];
+function treatmentForm(id){
+  if(!dentists().length){openModal(`<h2>Novo plano de tratamento</h2>${noDentistNotice}
+    <div class="modal-actions"><button class="btn ghost" onclick="closeModal()">Fechar</button></div>`);return}
+  const t=S.treatments.find(x=>x.id===id)||{date:todayISO(),status:"orcamento",discount:0,installments:1,
+    dentistId:isDentist()?profile.id:""};
+  treatItems=JSON.parse(JSON.stringify(t.items||[]));
+  openModal(`<h2>${id?"Plano de tratamento":"Novo plano / orçamento"}</h2>
+  <form id="treat-f"><div class="form-grid">
+    ${field("Paciente *",`<select name="patientId" required><option value="">Selecione</option>
+      ${S.patients.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(p=>
+        `<option value="${p.id}" ${p.id===t.patientId?"selected":""}>${esc(p.name)}</option>`).join("")}</select>`)}
+    ${field("Dentista responsável *",`<select name="dentistId" required ${isDentist()?"disabled":""}>${dentistOptions(t.dentistId)}</select>`)}
+    ${field("Título do plano",inp("title",t.title,"text",'placeholder="Ex.: Reabilitação superior"'))}
+    ${field("Data",inp("date",t.date,"date"))}
+    ${field("Status",sel("status",[["orcamento","Orçamento"],["aprovado","Aprovado"],["andamento","Em andamento"],["concluido","Concluído"],["cancelado","Cancelado"]],t.status))}
+    ${field("Desconto (R$)",inp("discount",t.discount,"number",'min="0" step="0.01" oninput="treatTotals()"'))}
+    ${field("Parcelas ao aprovar",inp("installments",t.installments,"number",'min="1" max="24"'))}
+    ${field("Primeiro vencimento",inp("firstDue",t.firstDue||addDays(todayISO(),30),"date"))}
+  </div>
+  <h3 style="margin:18px 0 10px;color:var(--teal-dark);font-size:15px">Procedimentos</h3>
+  <div class="toolbar">
+    <div class="grow"><label>Adicionar da tabela</label>
+      <select id="treat-proc"><option value="">Selecione o procedimento…</option>
+      ${S.procedures.map(p=>`<option value="${p.id}">${esc(p.name)} — ${fmtMoney(p.price)}</option>`).join("")}</select></div>
+    <button type="button" class="btn ghost" onclick="treatAddItem()">Adicionar</button>
+  </div>
+  <div id="treat-items"></div>
+  <p style="text-align:right;font-size:16px;margin-top:10px">Total: <b id="treat-total" class="money">R$ 0,00</b></p>
+  <div class="modal-actions">
+    ${id?`<button type="button" class="btn ghost" onclick="printTreatment('${id}')">Imprimir orçamento</button>`:""}
+    <button type="button" class="btn ghost" onclick="closeModal()">Cancelar</button>
+    <button class="btn" type="submit">Salvar</button>
+  </div></form>`,true);
+  treatRenderItems();
+  $("#treat-f").onsubmit=async e=>{
+    e.preventDefault();const d=formData(e.target);
+    if(isDentist())d.dentistId=profile.id;
+    if(!treatItems.length){toast("Adicione ao menos um procedimento ao plano.",true);return}
+    const subtotal=treatItems.reduce((s,i)=>s+(Number(i.qty)||1)*(Number(i.price)||0),0);
+    const total=Math.max(0,subtotal-(parseMoney(d.discount)||0));
+    const obj={...t,...d,id:t.id||uid(),items:treatItems,subtotal,total,
+      discount:parseMoney(d.discount),installments:Number(d.installments)||1};
+    const wasApproved=t.status==="aprovado"||t.status==="andamento"||t.status==="concluido";
+    const nowApproved=["aprovado","andamento","concluido"].includes(obj.status);
+    if(await guarded(async()=>{
+      await save("treatments",obj);
+      if(nowApproved&&!wasApproved)await generateInstallments(obj);
+    },nowApproved&&!wasApproved?"Plano aprovado e parcelas geradas no financeiro.":"Plano salvo.")){
+      closeModal();render()}
+  };
+}
+function treatRenderItems(){
+  const box=$("#treat-items");if(!box)return;
+  box.innerHTML=treatItems.length?`<div class="table-wrap"><table style="min-width:420px">
+    <thead><tr><th>Procedimento</th><th>Dente</th><th>Qtd</th><th>Valor</th><th></th></tr></thead>
+    <tbody>${treatItems.map((i,idx)=>`<tr><td>${esc(i.name)}</td>
+      <td><input value="${esc(i.tooth||"")}" style="width:64px" onchange="treatItems[${idx}].tooth=this.value" placeholder="—"></td>
+      <td><input type="number" min="1" value="${i.qty||1}" style="width:64px" onchange="treatItems[${idx}].qty=Number(this.value)||1;treatTotals()"></td>
+      <td><input type="number" min="0" step="0.01" value="${i.price||0}" style="width:110px" onchange="treatItems[${idx}].price=Number(this.value)||0;treatTotals()"></td>
+      <td class="right"><button type="button" class="btn ghost small" onclick="treatItems.splice(${idx},1);treatRenderItems()">Remover</button></td></tr>`).join("")}
+    </tbody></table></div>`:`<p class="muted">Nenhum procedimento adicionado. ${S.procedures.length?"":"Carregue a tabela padrão em Configurações para facilitar."}</p>`;
+  treatTotals();
+}
+function treatTotals(){
+  const el=$("#treat-total");if(!el)return;
+  const disc=parseMoney(document.querySelector('[name="discount"]')?.value)||0;
+  const sub=treatItems.reduce((s,i)=>s+(Number(i.qty)||1)*(Number(i.price)||0),0);
+  el.textContent=fmtMoney(Math.max(0,sub-disc));
+}
+function treatAddItem(){
+  const selEl=$("#treat-proc");const p=procById(selEl.value);
+  if(!p){toast("Selecione um procedimento da tabela.",true);return}
+  treatItems.push({procedureId:p.id,name:p.name,price:Number(p.price)||0,qty:1,tooth:""});
+  selEl.value="";treatRenderItems();
+}
+async function generateInstallments(t){
+  const n=Math.max(1,Number(t.installments)||1);
+  const each=Math.round((t.total/n)*100)/100;
+  for(let i=0;i<n;i++){
+    const amount=i===n-1?Math.round((t.total-each*(n-1))*100)/100:each;
+    await save("financial",{id:uid(),type:"receber",patientId:t.patientId,dentistId:t.dentistId,
+      treatmentId:t.id,description:(t.title||"Tratamento")+" — parcela "+(i+1)+"/"+n,
+      amount,dueDate:addDays(t.firstDue||todayISO(),30*i),status:"aberto",method:"",createdAt:new Date().toISOString()});
+  }
+}
+
+/* ================= financeiro ================= */
+let finTab="receber",finMonth=todayISO().slice(0,7);
+function vFinanceiro(){
+  const t=todayISO();
+  const mine=f=>!isDentist()||f.dentistId===profile.id;
+  const rec=S.financial.filter(f=>f.type==="receber"&&mine(f));
+  const pay=S.financial.filter(f=>f.type==="pagar");
+  const open=rec.filter(f=>f.status==="aberto");
+  const overdue=open.filter(f=>f.dueDate<t);
+  const recMonth=rec.filter(f=>f.status==="pago"&&(f.paidDate||"").startsWith(finMonth))
+    .reduce((s,f)=>s+(Number(f.amount)||0),0);
+  const payMonth=pay.filter(f=>f.status==="pago"&&(f.paidDate||"").startsWith(finMonth))
+    .reduce((s,f)=>s+(Number(f.amount)||0),0);
+  const tabs=isReception()?[["receber","Contas a receber"]]
+    :isDentist()?[["receber","Minha produção / recebíveis"],["comissoes","Comissões"]]
+    :[["receber","Contas a receber"],["pagar","Contas a pagar"],["fluxo","Fluxo de caixa"],["comissoes","Comissões"]];
+  if(!tabs.some(x=>x[0]===finTab))finTab="receber";
+  let body="";
+  if(finTab==="receber"||finTab==="pagar"){
+    const list=(finTab==="receber"?rec:pay).slice().sort((a,b)=>(a.dueDate||"").localeCompare(b.dueDate||""));
+    body=list.length?`<div class="table-wrap"><table><thead><tr><th>Descrição</th><th>${finTab==="receber"?"Paciente":"Fornecedor/categoria"}</th>
+      <th>Vencimento</th><th>Valor</th><th>Status</th><th></th></tr></thead><tbody>
+      ${list.map(f=>`<tr><td>${esc(f.description||"—")}${f.method?`<br><span class="muted">${esc(f.method)}</span>`:""}</td>
+        <td>${finTab==="receber"?esc(patientById(f.patientId)?.name||"—"):esc(f.category||"—")}</td>
+        <td>${fmtDate(f.dueDate)}${f.status==="pago"?`<br><span class="muted">pago em ${fmtDate(f.paidDate)}</span>`:""}</td>
+        <td class="money"><b>${fmtMoney(f.amount)}</b></td><td>${finStatusPill(f)}</td>
+        <td class="right">${f.status==="aberto"
+          ?`<button class="btn small" onclick="settleFin('${f.id}')">${finTab==="receber"?"Receber":"Pagar"}</button>`
+          :`<button class="btn ghost small" onclick="reopenFin('${f.id}')">Reabrir</button>`}
+          ${isAdmin()?`<button class="btn ghost small" onclick="finForm('${f.id}')">Editar</button>`:""}</td></tr>`).join("")}
+      </tbody></table></div>`
+    :`<div class="card"><div class="empty"><div class="big">💰</div><p>Nenhum lançamento aqui ainda.</p></div></div>`;
+  }else if(finTab==="fluxo"){
+    const months=[...Array(6)].map((_,i)=>{const d=new Date();d.setMonth(d.getMonth()-(5-i));
+      return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")});
+    body=`<div class="card"><h3>Fluxo de caixa — últimos 6 meses (valores baixados)</h3>
+      <div class="table-wrap" style="box-shadow:none"><table style="min-width:420px">
+      <thead><tr><th>Mês</th><th>Entradas</th><th>Saídas</th><th>Saldo</th></tr></thead><tbody>
+      ${months.map(m=>{const inn=S.financial.filter(f=>f.type==="receber"&&f.status==="pago"&&(f.paidDate||"").startsWith(m))
+          .reduce((s,f)=>s+(Number(f.amount)||0),0);
+        const out=S.financial.filter(f=>f.type==="pagar"&&f.status==="pago"&&(f.paidDate||"").startsWith(m))
+          .reduce((s,f)=>s+(Number(f.amount)||0),0);
+        return`<tr><td>${m.slice(5)}/${m.slice(0,4)}</td><td class="money">${fmtMoney(inn)}</td>
+          <td class="money">${fmtMoney(out)}</td><td class="money"><b style="color:${inn-out>=0?"var(--ok)":"var(--bad)"}">${fmtMoney(inn-out)}</b></td></tr>`}).join("")}
+      </tbody></table></div></div>`;
+  }else if(finTab==="comissoes"){
+    const ds=isDentist()?dentists().filter(d=>d.id===profile.id):dentists();
+    body=`<div class="toolbar"><div class="w180"><label>Mês de referência</label>
+      <input type="month" value="${finMonth}" onchange="finMonth=this.value;render()"></div></div>
+    ${ds.length?`<div class="table-wrap"><table><thead><tr><th>Dentista</th><th>Produção recebida no mês</th><th>% comissão</th><th>Comissão</th></tr></thead>
+      <tbody>${ds.map(d=>{const prod=S.financial.filter(f=>f.type==="receber"&&f.status==="pago"&&
+          f.dentistId===d.id&&(f.paidDate||"").startsWith(finMonth)).reduce((s,f)=>s+(Number(f.amount)||0),0);
+        const pct=Number(d.commission)||0;
+        return`<tr><td><b>${esc(d.name)}</b></td><td class="money">${fmtMoney(prod)}</td>
+          <td>${pct}%</td><td class="money"><b>${fmtMoney(prod*pct/100)}</b></td></tr>`}).join("")}
+      </tbody></table></div>`
+    :`<div class="card">${noDentistNotice}</div>`}
+    <p class="muted" style="margin-top:10px">A comissão é calculada sobre os valores efetivamente recebidos no mês, vinculados ao dentista responsável.</p>`;
+  }
+  return head("Financeiro",isReception()?"Recebimentos de pacientes":isDentist()?"Sua produção e comissões":"Contas, fluxo de caixa e comissões",
+    isDentist()?"":`<button class="btn" onclick="finForm()">+ Novo lançamento</button>`)+`
+  <div class="grid c4" style="margin-bottom:16px">
+    <div class="card stat"><div class="num">${fmtMoney(open.reduce((s,f)=>s+(Number(f.amount)||0),0))}</div><div class="lbl">A receber em aberto</div></div>
+    <div class="card stat ${overdue.length?"alert":""}"><div class="num">${fmtMoney(overdue.reduce((s,f)=>s+(Number(f.amount)||0),0))}</div><div class="lbl">Vencidos (${overdue.length})</div></div>
+    <div class="card stat"><div class="num">${fmtMoney(recMonth)}</div><div class="lbl">Recebido em ${finMonth.slice(5)}/${finMonth.slice(0,4)}</div></div>
+    ${isAdmin()?`<div class="card stat"><div class="num">${fmtMoney(payMonth)}</div><div class="lbl">Pago em ${finMonth.slice(5)}/${finMonth.slice(0,4)}</div></div>`
+      :`<div class="card stat"><div class="num">${open.length}</div><div class="lbl">Parcelas em aberto</div></div>`}
+  </div>
+  <div class="tabs">${tabs.map(x=>`<button class="${finTab===x[0]?"active":""}" onclick="finTab='${x[0]}';render()">${x[1]}</button>`).join("")}</div>
+  ${body}`;
+}
+function finForm(id){
+  const f=S.financial.find(x=>x.id===id)||{type:finTab==="pagar"?"pagar":"receber",dueDate:todayISO(),status:"aberto"};
+  openModal(`<h2>${id?"Editar lançamento":"Novo lançamento"}</h2>
+  <form id="fin-f"><div class="form-grid">
+    ${field("Tipo",sel("type",[["receber","Conta a receber"],["pagar","Conta a pagar"]],f.type))}
+    ${field("Valor (R$) *",inp("amount",f.amount,"number",'min="0" step="0.01" required'))}
+    ${field("Descrição *",inp("description",f.description,"text","required"),true)}
+    ${field("Paciente (se a receber)",`<select name="patientId"><option value="">—</option>
+      ${S.patients.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(p=>
+        `<option value="${p.id}" ${p.id===f.patientId?"selected":""}>${esc(p.name)}</option>`).join("")}</select>`)}
+    ${field("Dentista responsável",`<select name="dentistId"><option value="">—</option>${dentistOptions(f.dentistId,"Selecione")}</select>`)}
+    ${field("Categoria (se a pagar)",inp("category",f.category,"text",'placeholder="Aluguel, materiais, laboratório…"'))}
+    ${field("Vencimento *",inp("dueDate",f.dueDate,"date","required"))}
+    ${field("Forma de pagamento",sel("method",["","Pix","Cartão de crédito","Cartão de débito","Boleto","Dinheiro","Convênio"],f.method||""))}
+  </div>
+  <div class="modal-actions">
+    ${id&&isAdmin()?`<button type="button" class="btn danger" onclick="deleteFin('${id}')">Excluir</button>`:""}
+    <button type="button" class="btn ghost" onclick="closeModal()">Cancelar</button>
+    <button class="btn" type="submit">Salvar</button>
+  </div></form>`);
+  $("#fin-f").onsubmit=async e=>{
+    e.preventDefault();const d=formData(e.target);
+    const obj={...f,...d,id:f.id||uid(),amount:parseMoney(d.amount),createdAt:f.createdAt||new Date().toISOString()};
+    if(await guarded(()=>save("financial",obj),"Lançamento salvo.")){closeModal();render();generateWhatsQueue(true)}
+  };
+}
+async function deleteFin(id){
+  if(await confirmBox("Excluir lançamento","Deseja excluir este lançamento financeiro?","Excluir"))
+    if(await guarded(()=>removeDoc("financial",id),"Lançamento excluído.")){closeModal();render()}
+}
+function settleFin(id){
+  const f=S.financial.find(x=>x.id===id);if(!f)return;
+  openModal(`<h2>${f.type==="receber"?"Registrar recebimento":"Registrar pagamento"}</h2>
+  <p style="margin-bottom:14px">${esc(f.description||"")} — <b class="money">${fmtMoney(f.amount)}</b></p>
+  <form id="settle-f"><div class="form-grid">
+    ${field("Data",inp("paidDate",todayISO(),"date","required"))}
+    ${field("Forma de pagamento",sel("method",["Pix","Cartão de crédito","Cartão de débito","Boleto","Dinheiro","Convênio"],f.method||"Pix"))}
+  </div>
+  <div class="modal-actions"><button type="button" class="btn ghost" onclick="closeModal()">Cancelar</button>
+  <button class="btn" type="submit">Confirmar baixa</button></div></form>`);
+  $("#settle-f").onsubmit=async e=>{
+    e.preventDefault();const d=formData(e.target);
+    if(await guarded(()=>save("financial",{...f,status:"pago",paidDate:d.paidDate,method:d.method}),"Baixa registrada.")){
+      closeModal();render()}
+  };
+}
+async function reopenFin(id){
+  const f=S.financial.find(x=>x.id===id);if(!f)return;
+  if(await guarded(()=>save("financial",{...f,status:"aberto",paidDate:""}),"Lançamento reaberto."))render();
+}
+
+/* ================= estoque ================= */
+function vEstoque(){
+  const t=todayISO();
+  const list=S.inventory.slice().sort((a,b)=>a.name.localeCompare(b.name));
+  return head("Estoque","Materiais, mínimo, validade e movimentações",
+    `<button class="btn" onclick="stockForm()">+ Novo item</button>`)+`
+  ${list.length?`<div class="table-wrap"><table><thead><tr><th>Item</th><th>Quantidade</th><th>Mínimo</th><th>Validade</th><th>Custo unit.</th><th>Fornecedor</th><th>Status</th><th></th></tr></thead>
+    <tbody>${list.map(i=>{const low=(Number(i.qty)||0)<=(Number(i.minQty)||0);
+      const exp=i.expiry&&i.expiry<t,soon=i.expiry&&!exp&&i.expiry<=addDays(t,30);
+      return`<tr><td><b>${esc(i.name)}</b></td><td>${i.qty} ${esc(i.unit||"un")}</td><td>${i.minQty??"—"}</td>
+      <td>${fmtDate(i.expiry)}</td><td class="money">${fmtMoney(i.cost)}</td><td>${esc(i.supplier||"—")}</td>
+      <td>${exp?'<span class="pill bad">Vencido</span>':low?'<span class="pill bad">Estoque baixo</span>':soon?'<span class="pill warn">Vencendo</span>':'<span class="pill ok">OK</span>'}</td>
+      <td class="right"><button class="btn ghost small" onclick="stockMoveForm('${i.id}')">Movimentar</button>
+      <button class="btn ghost small" onclick="stockForm('${i.id}')">Editar</button></td></tr>`}).join("")}
+    </tbody></table></div>`
+  :`<div class="card"><div class="empty"><div class="big">📦</div><p>Nenhum item de estoque cadastrado.</p>
+     <p class="muted">Cadastre resinas, anestésicos, luvas e demais materiais para receber alertas de mínimo e validade.</p></div></div>`}
+  ${S.moves.length?`<div class="card" style="margin-top:16px"><h3>Últimas movimentações</h3>
+    <ul class="alert-list">${S.moves.slice().sort((a,b)=>(b.date||"").localeCompare(a.date||"")).slice(0,10).map(m=>
+      `<li><span>${fmtDate(m.date)} — ${m.type==="entrada"?"⬆️ Entrada":"⬇️ Saída"} de <b>${m.qty}</b> × ${esc(S.inventory.find(i=>i.id===m.itemId)?.name||"item")}
+      ${m.note?`<span class="muted">(${esc(m.note)})</span>`:""}</span></li>`).join("")}</ul></div>`:""}`;
+}
+function stockForm(id){
+  const i=S.inventory.find(x=>x.id===id)||{unit:"un",qty:0,minQty:1};
+  openModal(`<h2>${id?"Editar item":"Novo item de estoque"}</h2>
+  <form id="stock-f"><div class="form-grid">
+    ${field("Nome do item *",inp("name",i.name,"text","required"),true)}
+    ${field("Quantidade atual",inp("qty",i.qty,"number",'min="0" step="0.01"'))}
+    ${field("Unidade",sel("unit",["un","cx","ml","g","par","rolo","frasco"],i.unit||"un"))}
+    ${field("Estoque mínimo (alerta)",inp("minQty",i.minQty,"number",'min="0" step="0.01"'))}
+    ${field("Validade",inp("expiry",i.expiry,"date"))}
+    ${field("Custo unitário (R$)",inp("cost",i.cost,"number",'min="0" step="0.01"'))}
+    ${field("Fornecedor",inp("supplier",i.supplier))}
+  </div>
+  <div class="modal-actions">
+    ${id&&isAdmin()?`<button type="button" class="btn danger" onclick="deleteStock('${id}')">Excluir</button>`:""}
+    <button type="button" class="btn ghost" onclick="closeModal()">Cancelar</button>
+    <button class="btn" type="submit">Salvar</button>
+  </div></form>`);
+  $("#stock-f").onsubmit=async e=>{
+    e.preventDefault();const d=formData(e.target);
+    const obj={...i,...d,id:i.id||uid(),qty:Number(d.qty)||0,minQty:Number(d.minQty)||0,cost:parseMoney(d.cost)};
+    if(await guarded(()=>save("inventory",obj),"Item salvo.")){closeModal();render()}
+  };
+}
+async function deleteStock(id){
+  if(await confirmBox("Excluir item","Deseja excluir este item do estoque?","Excluir"))
+    if(await guarded(()=>removeDoc("inventory",id),"Item excluído.")){closeModal();render()}
+}
+function stockMoveForm(itemId){
+  const i=S.inventory.find(x=>x.id===itemId);if(!i)return;
+  openModal(`<h2>Movimentar estoque</h2><p style="margin-bottom:14px"><b>${esc(i.name)}</b> — atual: ${i.qty} ${esc(i.unit||"un")}</p>
+  <form id="move-f"><div class="form-grid">
+    ${field("Tipo",sel("type",[["entrada","Entrada (compra)"],["saida","Saída (uso)"]],"entrada"))}
+    ${field("Quantidade *",inp("qty","","number",'min="0.01" step="0.01" required'))}
+    ${field("Data",inp("date",todayISO(),"date"))}
+    ${field("Observação",inp("note","","text",'placeholder="Nota de compra, lote…"'))}
+  </div>
+  <div class="modal-actions"><button type="button" class="btn ghost" onclick="closeModal()">Cancelar</button>
+  <button class="btn" type="submit">Registrar</button></div></form>`);
+  $("#move-f").onsubmit=async e=>{
+    e.preventDefault();const d=formData(e.target);const q=Number(d.qty)||0;
+    const newQty=(Number(i.qty)||0)+(d.type==="entrada"?q:-q);
+    if(newQty<0){toast("Saída maior que o estoque atual.",true);return}
+    if(await guarded(async()=>{
+      await save("stock_moves",{id:uid(),itemId,...d,qty:q,by:profile.name});
+      await save("inventory",{...i,qty:newQty});
+    },"Movimentação registrada.")){closeModal();render()}
+  };
+}
+
+/* ================= laboratório ================= */
+const LAB_STAGES=[["enviado","Enviado ao laboratório"],["producao","Em produção"],["retornou","Retornou"],["instalado","Instalado"]];
+function vLaboratorio(){
+  const t=todayISO();
+  const list=S.lab.filter(l=>!isDentist()||l.dentistId===profile.id);
+  return head("Laboratório","Trabalhos protéticos enviados, prazos e retornos",
+    `<button class="btn" onclick="labForm()">+ Enviar trabalho</button>`)+`
+  ${!dentists().length?`<div class="card">${noDentistNotice}</div>`:""}
+  <div class="pipeline">${LAB_STAGES.map(([st,label])=>`
+    <div class="pipe-col"><h4>${label} (${list.filter(l=>l.status===st).length})</h4>
+    ${list.filter(l=>l.status===st).sort((a,b)=>(a.deadline||"").localeCompare(b.deadline||"")).map(l=>{
+      const late=l.status!=="instalado"&&l.deadline&&l.deadline<t;
+      return`<div class="lab-card ${late?"late":""}">
+        <b>${esc(l.workType)}</b>${l.tooth?" · dente "+esc(l.tooth):""}<br>
+        ${esc(patientById(l.patientId)?.name||"Paciente")}<br>
+        <span class="muted">${esc(userById(l.dentistId)?.name||"")} · ${esc(l.labName||"Laboratório")}</span><br>
+        <span class="muted">Enviado ${fmtDate(l.sentDate)} · prazo <b style="${late?"color:var(--bad)":""}">${fmtDate(l.deadline)}</b></span>
+        ${l.returnDate?`<br><span class="muted">Retornou ${fmtDate(l.returnDate)}</span>`:""}
+        ${l.cost?`<br><span class="muted">Custo ${fmtMoney(l.cost)}</span>`:""}
+        <div style="margin-top:9px;display:flex;gap:6px;flex-wrap:wrap">
+          ${st!=="instalado"?`<button class="btn small" onclick="advanceLab('${l.id}')">Avançar →</button>`:""}
+          <button class="btn ghost small" onclick="labForm('${l.id}')">Editar</button>
+        </div></div>`}).join("")||'<p class="muted" style="font-size:13px">Nenhum trabalho nesta etapa.</p>'}
+    </div>`).join("")}
+  </div>`;
+}
+function labForm(id){
+  if(!dentists().length){openModal(`<h2>Enviar trabalho ao laboratório</h2>${noDentistNotice}
+    <div class="modal-actions"><button class="btn ghost" onclick="closeModal()">Fechar</button></div>`);return}
+  const l=S.lab.find(x=>x.id===id)||{sentDate:todayISO(),deadline:addDays(todayISO(),7),status:"enviado",
+    dentistId:isDentist()?profile.id:""};
+  openModal(`<h2>${id?"Editar trabalho":"Enviar trabalho ao laboratório"}</h2>
+  <form id="lab-f"><div class="form-grid">
+    ${field("Paciente *",`<select name="patientId" required><option value="">Selecione</option>
+      ${S.patients.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(p=>
+        `<option value="${p.id}" ${p.id===l.patientId?"selected":""}>${esc(p.name)}</option>`).join("")}</select>`)}
+    ${field("Dentista responsável *",`<select name="dentistId" required ${isDentist()?"disabled":""}>${dentistOptions(l.dentistId)}</select>`)}
+    ${field("Tipo de trabalho *",inp("workType",l.workType,"text",'required list="lab-types" placeholder="Ex.: Coroa de zircônia"')+
+      `<datalist id="lab-types"><option value="Coroa de zircônia"><option value="Coroa metalocerâmica">
+       <option value="Prótese total"><option value="Prótese parcial removível"><option value="Protocolo sobre implantes">
+       <option value="Faceta / lente"><option value="Inlay / Onlay"><option value="Placa de bruxismo">
+       <option value="Provisório"><option value="Modelo de estudo"></datalist>`)}
+    ${field("Dente / região",inp("tooth",l.tooth,"text",'placeholder="Ex.: 16"'))}
+    ${field("Laboratório",inp("labName",l.labName,"text",'placeholder="Nome do laboratório"'))}
+    ${field("Cor / escala",inp("color",l.color,"text",'placeholder="Ex.: A2"'))}
+    ${field("Data de envio",inp("sentDate",l.sentDate,"date"))}
+    ${field("Prazo de retorno",inp("deadline",l.deadline,"date"))}
+    ${field("Data de retorno",inp("returnDate",l.returnDate,"date"))}
+    ${field("Custo do laboratório (R$)",inp("cost",l.cost,"number",'min="0" step="0.01"'))}
+    ${field("Etapa",sel("status",LAB_STAGES,l.status))}
+    ${field("Observações",`<textarea name="notes" rows="2">${esc(l.notes||"")}</textarea>`,true)}
+  </div>
+  <div class="modal-actions">
+    ${id&&isAdmin()?`<button type="button" class="btn danger" onclick="deleteLab('${id}')">Excluir</button>`:""}
+    <button type="button" class="btn ghost" onclick="closeModal()">Cancelar</button>
+    <button class="btn" type="submit">Salvar</button>
+  </div></form>`,true);
+  $("#lab-f").onsubmit=async e=>{
+    e.preventDefault();const d=formData(e.target);
+    if(isDentist())d.dentistId=profile.id;
+    const obj={...l,...d,id:l.id||uid(),cost:parseMoney(d.cost)};
+    if(await guarded(()=>save("lab_orders",obj),"Trabalho salvo.")){closeModal();render()}
+  };
+}
+async function deleteLab(id){
+  if(await confirmBox("Excluir trabalho","Deseja excluir este trabalho de laboratório?","Excluir"))
+    if(await guarded(()=>removeDoc("lab_orders",id),"Trabalho excluído.")){closeModal();render()}
+}
+async function advanceLab(id){
+  const l=S.lab.find(x=>x.id===id);if(!l)return;
+  const idx=LAB_STAGES.findIndex(s=>s[0]===l.status);
+  const next=LAB_STAGES[Math.min(idx+1,LAB_STAGES.length-1)][0];
+  const obj={...l,status:next};
+  if(next==="retornou"&&!obj.returnDate)obj.returnDate=todayISO();
+  if(await guarded(()=>save("lab_orders",obj),"Trabalho movido para: "+LAB_STAGES[idx+1][1]+"."))render();
+}
+
+/* ================= documentos ================= */
+const DOC_TYPES=[["atestado","Atestado odontológico"],["receita","Receituário"],
+  ["declaracao","Declaração de comparecimento"],["orcamento","Orçamento"],
+  ["encaminhamento","Encaminhamento"]];
+function vDocumentos(){
+  const list=S.documents.slice().sort((a,b)=>(b.date||"").localeCompare(a.date||""));
+  return head("Documentos","Atestados, receitas e declarações emitidos pelos dentistas",
+    `<button class="btn" onclick="docForm()">+ Emitir documento</button>`)+`
+  ${!dentists().length?`<div class="card" style="margin-bottom:16px">${noDentistNotice}</div>`:""}
+  ${list.length?`<div class="table-wrap"><table><thead><tr><th>Documento</th><th>Paciente</th><th>Dentista</th><th>Data</th><th></th></tr></thead>
+    <tbody>${list.map(d=>`<tr><td><b>${esc(DOC_TYPES.find(x=>x[0]===d.type)?.[1]||d.type)}</b></td>
+      <td>${esc(patientById(d.patientId)?.name||"—")}</td>
+      <td>${esc(userById(d.dentistId)?.name||"—")}</td><td>${fmtDate(d.date)}</td>
+      <td class="right"><button class="btn ghost small" onclick="printDocument('${d.id}')">Imprimir / baixar</button></td></tr>`).join("")}
+    </tbody></table></div>`
+  :`<div class="card"><div class="empty"><div class="big">📄</div><p>Nenhum documento emitido ainda.</p></div></div>`}`;
+}
+function docTemplate(type,p,dentist,extra){
+  const c=S.clinic,hoje=fmtDate(todayISO());
+  const sign=`\n\n${c.city||""}${c.city?", ":""}${hoje}.\n\n\n_______________________________\n${dentist.name}\nCirurgião-dentista — CRO ${dentist.cro||"—"}`;
+  if(type==="atestado")return`ATESTADO ODONTOLÓGICO\n\nAtesto, para os devidos fins, que ${p.name} esteve sob meus cuidados profissionais nesta data, necessitando de afastamento de suas atividades por ${extra.days||1} dia(s), a partir de ${fmtDate(extra.date||todayISO())}.\n\nCID: ${extra.cid||"—"}${sign}`;
+  if(type==="receita")return`RECEITUÁRIO\n\nPaciente: ${p.name}\n\n${extra.text||""}${sign}`;
+  if(type==="declaracao")return`DECLARAÇÃO DE COMPARECIMENTO\n\nDeclaro que ${p.name} compareceu a esta clínica odontológica no dia ${fmtDate(extra.date||todayISO())}, no período das ${extra.from||"—"} às ${extra.to||"—"}, para atendimento odontológico.${sign}`;
+  if(type==="encaminhamento")return`ENCAMINHAMENTO\n\nEncaminho o(a) paciente ${p.name} para avaliação e conduta na especialidade de ${extra.text||"—"}.\n\nMotivo: ${extra.reason||"—"}${sign}`;
+  return extra.text||"";
+}
+function docForm(){
+  if(!dentists().length){openModal(`<h2>Emitir documento</h2>${noDentistNotice}
+    <div class="modal-actions"><button class="btn ghost" onclick="closeModal()">Fechar</button></div>`);return}
+  openModal(`<h2>Emitir documento</h2>
+  <form id="doc-f"><div class="form-grid">
+    ${field("Tipo de documento",sel("type",DOC_TYPES,"atestado"))}
+    ${field("Paciente *",`<select name="patientId" required><option value="">Selecione</option>
+      ${S.patients.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(p=>
+        `<option value="${p.id}">${esc(p.name)}</option>`).join("")}</select>`)}
+    ${field("Dentista que assina *",`<select name="dentistId" required>${dentistOptions(isDentist()?profile.id:"")}</select>`)}
+    ${field("Data",inp("date",todayISO(),"date"))}
+    ${field("Dias de afastamento (atestado)",inp("days",1,"number",'min="1"'))}
+    ${field("CID (atestado, opcional)",inp("cid","","text",'placeholder="Ex.: K08.8"'))}
+    ${field("Horário de chegada (declaração)",inp("from","","time"))}
+    ${field("Horário de saída (declaração)",inp("to","","time"))}
+    ${field("Conteúdo (receita / especialidade do encaminhamento)",`<textarea name="text" rows="4" placeholder="Medicamento, posologia… ou especialidade"></textarea>`,true)}
+    ${field("Motivo (encaminhamento)",inp("reason"),true)}
+  </div>
+  <div class="modal-actions"><button type="button" class="btn ghost" onclick="closeModal()">Cancelar</button>
+  <button class="btn" type="submit">Emitir e imprimir</button></div></form>`,true);
+  $("#doc-f").onsubmit=async e=>{
+    e.preventDefault();const d=formData(e.target);
+    const p=patientById(d.patientId),dentist=userById(d.dentistId);
+    if(!p||!dentist||dentist.role!=="dentista"){toast("Selecione paciente e um dentista cadastrado.",true);return}
+    const content=docTemplate(d.type,p,dentist,d);
+    const obj={id:uid(),type:d.type,patientId:d.patientId,dentistId:d.dentistId,date:d.date,content,
+      createdAt:new Date().toISOString()};
+    if(await guarded(()=>save("documents",obj),"Documento emitido.")){closeModal();render();printDocument(obj.id,obj)}
+  };
+}
+function docHtml(d){
+  const c=S.clinic;
+  const headHtml=c.letterhead?`<img class="letterhead" src="${c.letterhead}" alt="">`
+    :(c.logo?`<div style="text-align:center"><img class="logo" src="${c.logo}" alt=""></div>
+       <div style="text-align:center;font-weight:700">${esc(clinicName())}</div>
+       <div style="text-align:center;font-size:12px;color:#555">${esc([c.address,c.phone,c.cnpj?"CNPJ "+c.cnpj:""].filter(Boolean).join(" · "))}</div><hr style="margin:14px 0">`:"");
+  return headHtml+esc(d.content);
+}
+function printDocument(id,obj){
+  const d=obj||S.documents.find(x=>x.id===id);if(!d)return;
+  openModal(`<h2>Documento</h2><div class="doc-preview">${docHtml(d)}</div>
+    <div class="modal-actions">
+      <button class="btn ghost" onclick="downloadDoc('${d.id}')">Baixar arquivo</button>
+      <button class="btn ghost" onclick="closeModal()">Fechar</button>
+      <button class="btn" onclick="printDocWindow('${d.id}')">Imprimir</button>
+    </div>`,true);
+  window.__lastDoc=d;
+}
+function printDocWindow(id){
+  const d=window.__lastDoc&&window.__lastDoc.id===id?window.__lastDoc:S.documents.find(x=>x.id===id);
+  if(!d)return;
+  const w=window.open("","_blank");
+  w.document.write(`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>Documento — ${esc(clinicName())}</title>
+    <style>body{font-family:Georgia,serif;font-size:15px;line-height:1.65;padding:36px;white-space:pre-wrap}
+    img.letterhead{width:100%}img.logo{max-height:80px}@media print{body{padding:10mm}}</style></head>
+    <body>${docHtml(d)}<script>window.onload=()=>window.print()<\/script></body></html>`);
+  w.document.close();
+}
+function downloadDoc(id){
+  const d=window.__lastDoc&&window.__lastDoc.id===id?window.__lastDoc:S.documents.find(x=>x.id===id);
+  if(!d)return;
+  const html=`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>Documento</title>
+    <style>body{font-family:Georgia,serif;font-size:15px;line-height:1.65;padding:36px;white-space:pre-wrap}
+    img.letterhead{width:100%}img.logo{max-height:80px}</style></head><body>${docHtml(d)}</body></html>`;
+  downloadBlob(new Blob([html],{type:"text/html"}),"documento-"+d.type+"-"+d.date+".html");
+}
+function printTreatment(id){
+  const t=S.treatments.find(x=>x.id===id);if(!t)return;
+  const p=patientById(t.patientId),dentist=userById(t.dentistId);
+  const lines=(t.items||[]).map(i=>`• ${i.name}${i.tooth?" (dente "+i.tooth+")":""} — ${i.qty||1} × ${fmtMoney(i.price)}`).join("\n");
+  const content=`ORÇAMENTO — PLANO DE TRATAMENTO\n\nPaciente: ${p?p.name:""}\nDentista: ${dentist?dentist.name:""}${dentist&&dentist.cro?" — CRO "+dentist.cro:""}\nData: ${fmtDate(t.date)}\n\n${lines}\n\nSubtotal: ${fmtMoney(t.subtotal)}\nDesconto: ${fmtMoney(t.discount||0)}\nTotal: ${fmtMoney(t.total)}${t.installments>1?" em até "+t.installments+" parcelas":""}\n\nOrçamento válido por 30 dias.`;
+  printDocument(null,{id:"orc-"+t.id,type:"orcamento",date:t.date,content});
+}
+function downloadBlob(blob,filename){
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=filename;
+  document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},400);
+}
+
+/* ================= nota fiscal NFS-e ================= */
+function vNotas(){
+  const list=S.invoices.slice().sort((a,b)=>(b.date||"").localeCompare(a.date||""));
+  return head("Notas fiscais (NFS-e)","Emissão, RPS e controle de status",
+    `<button class="btn" onclick="invoiceForm()">+ Emitir nota</button>`)+`
+  <div class="card" style="margin-bottom:16px;background:#fff8e6;border-color:#f0d48a">
+    <p style="font-size:14px">ℹ️ <b>Transmissão à prefeitura:</b> a emissão definitiva da NFS-e depende do certificado digital da clínica e da integração com o sistema do município. Aqui o sistema gera o <b>RPS em XML</b> e controla as notas; com o certificado e a integração contratados, o envio passa a ser automático.</p>
+  </div>
+  ${list.length?`<div class="table-wrap"><table><thead><tr><th>Número/RPS</th><th>Tomador</th><th>Serviço</th><th>Valor</th><th>Data</th><th>Status</th><th></th></tr></thead>
+    <tbody>${list.map(n=>`<tr><td>${esc(n.number||"—")}</td><td>${esc(n.takerName||patientById(n.patientId)?.name||"—")}</td>
+      <td>${esc(n.service||"Serviços odontológicos")}</td><td class="money"><b>${fmtMoney(n.amount)}</b></td>
+      <td>${fmtDate(n.date)}</td>
+      <td>${n.status==="emitida"?'<span class="pill ok">Emitida</span>':n.status==="cancelada"?'<span class="pill bad">Cancelada</span>':'<span class="pill warn">RPS gerado</span>'}</td>
+      <td class="right"><button class="btn ghost small" onclick="downloadRps('${n.id}')">Baixar RPS (XML)</button>
+      ${n.status!=="cancelada"?`<button class="btn ghost small" onclick="invoiceStatus('${n.id}')">Alterar status</button>`:""}</td></tr>`).join("")}
+    </tbody></table></div>`
+  :`<div class="card"><div class="empty"><div class="big">🧾</div><p>Nenhuma nota emitida ainda.</p></div></div>`}`;
+}
+function invoiceForm(){
+  const nextNum=(S.invoices.reduce((m,n)=>Math.max(m,Number(n.number)||0),0)+1);
+  openModal(`<h2>Emitir nota fiscal (NFS-e)</h2>
+  <form id="inv-f"><div class="form-grid">
+    ${field("Paciente / tomador",`<select name="patientId"><option value="">Outro tomador (preencher abaixo)</option>
+      ${S.patients.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(p=>
+        `<option value="${p.id}">${esc(p.name)}</option>`).join("")}</select>`)}
+    ${field("Nome do tomador (se não for paciente)",inp("takerName"))}
+    ${field("CPF/CNPJ do tomador",inp("takerDoc"))}
+    ${field("Valor (R$) *",inp("amount","","number",'min="0" step="0.01" required'))}
+    ${field("Descrição do serviço",inp("service","Serviços odontológicos"))}
+    ${field("Data de emissão",inp("date",todayISO(),"date"))}
+    ${field("Número do RPS",inp("number",nextNum,"number",'min="1"'))}
+  </div>
+  <div class="modal-actions"><button type="button" class="btn ghost" onclick="closeModal()">Cancelar</button>
+  <button class="btn" type="submit">Gerar RPS</button></div></form>`);
+  $("#inv-f").onsubmit=async e=>{
+    e.preventDefault();const d=formData(e.target);
+    const p=patientById(d.patientId);
+    const obj={id:uid(),...d,amount:parseMoney(d.amount),status:"rps",
+      takerName:d.takerName||(p?p.name:""),takerDoc:d.takerDoc||(p?p.cpf||"":""),
+      createdAt:new Date().toISOString()};
+    if(!obj.takerName){toast("Informe o tomador da nota.",true);return}
+    if(await guarded(()=>save("invoices",obj),"RPS gerado. Baixe o XML para transmitir à prefeitura.")){closeModal();render()}
+  };
+}
+function downloadRps(id){
+  const n=S.invoices.find(x=>x.id===id);if(!n)return;
+  const c=S.clinic;
+  const xml=`<?xml version="1.0" encoding="UTF-8"?>
+<!-- RPS gerado pelo sistema ${esc(clinicName())} em ${new Date().toISOString()} -->
+<!-- Transmissão à prefeitura requer certificado digital e integração municipal. -->
+<Rps>
+  <Numero>${esc(n.number||"")}</Numero>
+  <DataEmissao>${esc(n.date||"")}</DataEmissao>
+  <Prestador>
+    <RazaoSocial>${esc(clinicName())}</RazaoSocial>
+    <Cnpj>${esc(onlyDigits(c.cnpj))}</Cnpj>
+    <InscricaoMunicipal>${esc(c.municipalReg||"")}</InscricaoMunicipal>
+  </Prestador>
+  <Tomador>
+    <Nome>${esc(n.takerName||"")}</Nome>
+    <Documento>${esc(onlyDigits(n.takerDoc))}</Documento>
+  </Tomador>
+  <Servico>
+    <Descricao>${esc(n.service||"Serviços odontológicos")}</Descricao>
+    <ValorServicos>${(Number(n.amount)||0).toFixed(2)}</ValorServicos>
+  </Servico>
+</Rps>`;
+  downloadBlob(new Blob([xml],{type:"application/xml"}),"rps-"+(n.number||n.id)+".xml");
+}
+function invoiceStatus(id){
+  const n=S.invoices.find(x=>x.id===id);if(!n)return;
+  openModal(`<h2>Status da nota ${esc(n.number||"")}</h2>
+  <div class="modal-actions" style="justify-content:flex-start">
+    <button class="btn" onclick="setInvoiceStatus('${id}','emitida')">Marcar como emitida</button>
+    <button class="btn danger" onclick="setInvoiceStatus('${id}','cancelada')">Cancelar nota</button>
+    <button class="btn ghost" onclick="closeModal()">Voltar</button>
+  </div>`);
+}
+async function setInvoiceStatus(id,status){
+  const n=S.invoices.find(x=>x.id===id);if(!n)return;
+  if(await guarded(()=>save("invoices",{...n,status}),"Status atualizado.")){closeModal();render()}
+}
+
+/* ================= WhatsApp automação ================= */
+const WA_TEMPLATES_DEFAULT={
+  confirmacao:"Olá, {nome}! Aqui é da {clinica}. Confirmando seu atendimento de {procedimento} amanhã, {data}, às {hora}, com {dentista}. Pode confirmar sua presença? Responda SIM para confirmar ou REMARCAR se precisar mudar. 😊",
+  retorno:"Olá, {nome}! Aqui é da {clinica}. Já faz um tempo desde o seu último atendimento ({procedimento}) e está na época do retorno/limpeza de rotina. Quer que a gente agende um horário para você?",
+  cobranca:"Olá, {nome}! Aqui é da {clinica}. Passando para lembrar do valor de {valor} com vencimento em {data}. Se já pagou, desconsidere. Qualquer dúvida, estamos à disposição!",
+  aniversario:"Feliz aniversário, {nome}! 🎂 Toda a equipe da {clinica} deseja um dia maravilhoso e muita saúde para você!"
+};
+const waTemplate=type=>(S.clinic.waTemplates&&S.clinic.waTemplates[type])||WA_TEMPLATES_DEFAULT[type]||"";
+const fillTemplate=(tpl,vars)=>tpl.replace(/\{(\w+)\}/g,(_,k)=>vars[k]??"");
+async function generateWhatsQueue(silent){
+  if(!profile)return;
+  const t=todayISO(),tomorrow=addDays(t,1);
+  const candidates=[];
+  const push=(type,patient,vars,refId,extra)=>{
+    if(!patient||!patient.optIn||onlyDigits(patient.phone).length<10)return;
+    candidates.push({id:uid(),key:whatsKey(type,refId,extra),type,patientId:patient.id,
+      phone:onlyDigits(patient.phone),message:fillTemplate(waTemplate(type),{nome:patient.name.split(" ")[0],
+        clinica:clinicName(),...vars}),status:"pendente",createdAt:new Date().toISOString(),refId});
+  };
+  S.appointments.filter(a=>a.date===tomorrow&&["agendado","confirmado"].includes(a.status)&&!a.whatsConfirmed)
+    .forEach(a=>push("confirmacao",patientById(a.patientId),
+      {procedimento:a.procedure||"consulta",data:fmtDate(a.date),hora:a.time,
+       dentista:userById(a.dentistId)?.name||""},a.id,a.date));
+  const returnMonths=Number(S.clinic.returnMonths)||6;
+  S.patients.forEach(p=>{
+    const last=S.appointments.filter(a=>a.patientId===p.id&&a.status==="atendido")
+      .sort((a,b)=>b.date.localeCompare(a.date))[0];
+    if(last&&last.date<=addDays(t,-30*returnMonths)&&
+       !S.appointments.some(a=>a.patientId===p.id&&a.date>=t&&a.status!=="cancelado"))
+      push("retorno",p,{procedimento:last.procedure||"atendimento"},p.id,last.date);
+    if(p.birth&&p.birth.slice(5)===t.slice(5))push("aniversario",p,{},p.id,t.slice(0,4));
+  });
+  S.financial.filter(f=>f.type==="receber"&&f.status==="aberto"&&f.dueDate<t&&f.patientId)
+    .forEach(f=>push("cobranca",patientById(f.patientId),
+      {valor:fmtMoney(f.amount),data:fmtDate(f.dueDate)},f.id,f.dueDate));
+  const fresh=queueNewMessages(S.whatsapp,candidates);
+  for(const m of fresh){try{await save("whatsapp_messages",m)}catch(e){}}
+  if(!silent)toast(fresh.length?fresh.length+" mensagem(ns) adicionada(s) à fila de WhatsApp."
+    :"Fila atualizada: nenhuma mensagem nova para gerar.");
+  if(fresh.length)renderIfIdle();
+}
+let waTab="pendente";
+function vWhatsApp(){
+  const list=S.whatsapp.filter(m=>m.status===waTab)
+    .sort((a,b)=>(b.createdAt||"").localeCompare(a.createdAt||""));
+  const typeLabel={confirmacao:"Confirmação de atendimento",retorno:"Lembrete de retorno/limpeza",
+    cobranca:"Cobrança",aniversario:"Aniversário"};
+  return head("WhatsApp — automação","Fila automática de confirmações e lembretes (só pacientes que autorizaram)",
+    `<button class="btn ghost" onclick="generateWhatsQueue(false)">Atualizar fila agora</button>`)+`
+  <div class="tabs">
+    ${[["pendente","Pendentes"],["enviada","Enviadas"],["respondida","Respondidas"],["descartada","Descartadas"]]
+      .map(x=>`<button class="${waTab===x[0]?"active":""}" onclick="waTab='${x[0]}';render()">${x[1]} (${S.whatsapp.filter(m=>m.status===x[0]).length})</button>`).join("")}
+  </div>
+  ${list.length?list.map(m=>{const p=patientById(m.patientId);
+    return`<div class="card" style="margin-bottom:12px">
+      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+        <b>${esc(p?p.name:"Paciente")}</b><span class="pill info">${esc(typeLabel[m.type]||m.type)}</span>
+        <span class="muted">${fmtPhone(m.phone)}</span></div>
+      <p style="margin:10px 0;white-space:pre-wrap">${esc(m.message)}</p>
+      ${m.status==="pendente"?`<div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn whats small" onclick="sendWhats('${m.id}')">Enviar pelo WhatsApp da clínica</button>
+        <button class="btn ghost small" onclick="markWhats('${m.id}','descartada')">Descartar</button></div>`
+      :m.status==="enviada"?`<div style="display:flex;gap:8px;flex-wrap:wrap">
+        <span class="muted">Enviada em ${fmtDate((m.sentAt||"").slice(0,10))}. O paciente respondeu?</span>
+        <button class="btn small" onclick="whatsReply('${m.id}',true)">Confirmou presença</button>
+        <button class="btn ghost small" onclick="whatsReply('${m.id}',false)">Pediu remarcar / outra resposta</button></div>`
+      :`<span class="muted">${m.status==="respondida"?"Resposta registrada.":"Descartada."}</span>`}
+    </div>`}).join("")
+  :`<div class="card"><div class="empty"><div class="big">💬</div><p>Nenhuma mensagem ${waTab==="pendente"?"pendente":"nesta lista"}.</p>
+     <p class="muted">A fila é gerada automaticamente a partir da agenda de amanhã, retornos, cobranças vencidas e aniversários.</p></div></div>`}
+  <div class="card" style="margin-top:6px"><h3>Como funciona</h3>
+    <p class="muted">O sistema monta a fila sozinho, sem duplicar, só para pacientes com autorização registrada.
+    No envio assistido, o botão abre o WhatsApp da clínica com a mensagem pronta; ao registrar a resposta,
+    o atendimento é confirmado na agenda automaticamente. Para disparo 100% automático, conecte a API oficial
+    da Meta em Configurações (número, Phone Number ID e WABA ID) com os modelos aprovados.</p></div>`;
+}
+async function sendWhats(id){
+  const m=S.whatsapp.find(x=>x.id===id);if(!m)return;
+  const phone=m.phone.startsWith("55")?m.phone:"55"+m.phone;
+  window.open("https://wa.me/"+phone+"?text="+encodeURIComponent(m.message),"_blank");
+  await guarded(()=>save("whatsapp_messages",{...m,status:"enviada",sentAt:new Date().toISOString()}),
+    "Mensagem marcada como enviada. Registre a resposta do paciente aqui.");
+  render();
+}
+async function markWhats(id,status){
+  const m=S.whatsapp.find(x=>x.id===id);if(!m)return;
+  if(await guarded(()=>save("whatsapp_messages",{...m,status})))render();
+}
+async function whatsReply(id,confirmed){
+  const m=S.whatsapp.find(x=>x.id===id);if(!m)return;
+  await guarded(async()=>{
+    await save("whatsapp_messages",{...m,status:"respondida",reply:confirmed?"confirmou":"remarcar"});
+    if(m.type==="confirmacao"){
+      const a=S.appointments.find(x=>x.id===m.refId);
+      if(a)await save("appointments",{...a,status:confirmed?"confirmado":a.status,whatsConfirmed:confirmed});
+    }
+  },confirmed?"Presença confirmada na agenda.":"Resposta registrada — lembre de remarcar na agenda.");
+  render();
+}
+
+/* ================= relatórios ================= */
+let repMonth=todayISO().slice(0,7);
+function vRelatorios(){
+  const inMonth=d=>(d||"").startsWith(repMonth);
+  const received=S.financial.filter(f=>f.type==="receber"&&f.status==="pago"&&inMonth(f.paidDate));
+  const revenue=received.reduce((s,f)=>s+(Number(f.amount)||0),0);
+  const overdue=S.financial.filter(f=>f.type==="receber"&&f.status==="aberto"&&f.dueDate<todayISO());
+  const newPatients=S.patients.filter(p=>inMonth((p.createdAt||"").slice(0,10))).length;
+  const apptsMonth=S.appointments.filter(a=>inMonth(a.date)&&a.status!=="cancelado");
+  const noShows=apptsMonth.filter(a=>a.status==="faltou").length;
+  const noShowRate=apptsMonth.length?Math.round(noShows/apptsMonth.length*100):0;
+  const byProc={};
+  S.treatments.filter(t=>inMonth(t.date)&&["aprovado","andamento","concluido"].includes(t.status))
+    .forEach(t=>(t.items||[]).forEach(i=>{byProc[i.name]=(byProc[i.name]||0)+(Number(i.qty)||1)*(Number(i.price)||0)}));
+  const ds=isDentist()?dentists().filter(d=>d.id===profile.id):dentists();
+  return head("Relatórios","Produção, faturamento e indicadores da clínica")+`
+  <div class="toolbar"><div class="w180"><label>Mês de referência</label>
+    <input type="month" value="${repMonth}" onchange="repMonth=this.value;render()"></div></div>
+  <div class="grid c4" style="margin-bottom:16px">
+    <div class="card stat"><div class="num">${fmtMoney(revenue)}</div><div class="lbl">Faturamento recebido</div></div>
+    <div class="card stat ${overdue.length?"alert":""}"><div class="num">${fmtMoney(overdue.reduce((s,f)=>s+(Number(f.amount)||0),0))}</div><div class="lbl">Inadimplência</div></div>
+    <div class="card stat"><div class="num">${newPatients}</div><div class="lbl">Pacientes novos</div></div>
+    <div class="card stat"><div class="num">${noShowRate}%</div><div class="lbl">Faltas (${noShows} de ${apptsMonth.length})</div></div>
+  </div>
+  <div class="grid c2">
+    <div class="card"><h3>Produção por dentista (recebido no mês)</h3>
+      ${ds.length?`<ul class="alert-list">${ds.map(d=>{
+        const prod=received.filter(f=>f.dentistId===d.id).reduce((s,f)=>s+(Number(f.amount)||0),0);
+        const count=S.appointments.filter(a=>a.dentistId===d.id&&a.status==="atendido"&&inMonth(a.date)).length;
+        return`<li><span><b>${esc(d.name)}</b> — ${fmtMoney(prod)}<br>
+          <span class="muted">${count} atendimento(s) concluído(s) · comissão ${Number(d.commission)||0}% = ${fmtMoney(prod*(Number(d.commission)||0)/100)}</span></span></li>`}).join("")}</ul>`
+      :noDentistNotice}
+    </div>
+    <div class="card"><h3>Faturamento por procedimento (planos aprovados)</h3>
+      ${Object.keys(byProc).length?`<ul class="alert-list">${Object.entries(byProc).sort((a,b)=>b[1]-a[1])
+        .map(([n,v])=>`<li><span><b>${esc(n)}</b> — ${fmtMoney(v)}</span></li>`).join("")}</ul>`
+      :`<p class="muted">Nenhum plano aprovado neste mês.</p>`}
+    </div>
+  </div>`;
+}
+
+/* ================= configurações ================= */
+const DEFAULT_PROCEDURES=[
+  ["Avaliação / primeira consulta",150],["Limpeza (profilaxia)",220],["Aplicação de flúor",90],
+  ["Restauração em resina",320],["Tratamento de canal (unirradicular)",950],
+  ["Tratamento de canal (multirradicular)",1450],["Extração simples",380],
+  ["Extração de siso",750],["Coroa de zircônia",1900],["Coroa metalocerâmica",1450],
+  ["Implante dentário (cirurgia)",2800],["Prótese total",2400],["Prótese parcial removível",1850],
+  ["Faceta / lente de contato dental",1650],["Clareamento dental",980],
+  ["Aparelho ortodôntico (instalação)",1200],["Manutenção ortodôntica mensal",220],
+  ["Placa de bruxismo",850]
+];
+function vConfig(){
+  const c=S.clinic;
+  return head("Configurações","Dados da clínica, equipe, tabelas e integrações")+`
+  <div class="grid c2">
+    <div class="card"><h3>🏥 Dados da clínica</h3>
+      <form id="clinic-f"><div class="form-grid">
+        ${field("Nome da clínica",inp("name",c.name),true)}
+        ${field("CNPJ",inp("cnpj",c.cnpj))}
+        ${field("Inscrição municipal",inp("municipalReg",c.municipalReg))}
+        ${field("Telefone / WhatsApp da clínica",inp("phone",c.phone,"tel"))}
+        ${field("Cidade/UF",inp("city",c.city,"text",'placeholder="Brasília/DF"'))}
+        ${field("Endereço",inp("address",c.address),true)}
+        ${field("Retorno/limpeza a cada (meses)",inp("returnMonths",c.returnMonths||6,"number",'min="1" max="24"'))}
+        ${field("Convênios aceitos (um por linha)",`<textarea name="convenios" rows="3" placeholder="Unimed Odonto&#10;Amil Dental">${esc((c.convenios||[]).join("\n"))}</textarea>`,true)}
+      </div>
+      <div class="modal-actions"><button class="btn" type="submit">Salvar dados</button></div></form>
+    </div>
+    <div class="card"><h3>🖼️ Logo e papel timbrado</h3>
+      <p class="muted" style="margin-bottom:12px">A logo aparece no topo do sistema e nos documentos. O papel timbrado (imagem da folha A4) é usado como fundo dos documentos emitidos.</p>
+      <label>Logo da clínica</label>
+      ${c.logo?`<img class="img-preview" src="${c.logo}" alt="Logo atual">`:`<p class="muted">Nenhuma logo enviada.</p>`}
+      <div style="display:flex;gap:8px;margin:10px 0 18px;flex-wrap:wrap">
+        <label class="btn ghost small" style="margin:0">Adicionar imagem
+          <input type="file" accept="image/*" class="hidden" onchange="uploadClinicImage(this,'logo')"></label>
+        ${c.logo?`<button class="btn ghost small" onclick="removeClinicImage('logo')">Remover logo</button>`:""}
+      </div>
+      <label>Papel timbrado dos documentos (A4)</label>
+      ${c.letterhead?`<img class="img-preview" src="${c.letterhead}" alt="Papel timbrado atual">`:`<p class="muted">Nenhum papel timbrado enviado.</p>`}
+      <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+        <label class="btn ghost small" style="margin:0">Adicionar imagem
+          <input type="file" accept="image/*" class="hidden" onchange="uploadClinicImage(this,'letterhead')"></label>
+        ${c.letterhead?`<button class="btn ghost small" onclick="removeClinicImage('letterhead')">Remover timbrado</button>`:""}
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:16px"><h3>👥 Equipe e acessos</h3>
+    <p class="muted" style="margin-bottom:12px">Somente o administrador cria contas. Dentistas aparecem nas listas de atendimento e documentos; o administrador, nunca.</p>
+    <div class="table-wrap" style="box-shadow:none;margin-bottom:14px"><table style="min-width:480px">
+      <thead><tr><th>Nome</th><th>E-mail</th><th>Cargo</th><th>Detalhes</th><th>Status</th><th></th></tr></thead>
+      <tbody>${S.users.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(u=>`<tr>
+        <td><b>${esc(u.name)}</b></td><td>${esc(u.email)}</td><td>${roleLabel(u.role)}</td>
+        <td>${u.role==="dentista"?esc([u.specialty,u.cro?"CRO "+u.cro:"",u.commission!=null?"comissão "+u.commission+"%":""].filter(Boolean).join(" · ")):"—"}</td>
+        <td>${u.active===false?'<span class="pill bad">Desativado</span>':'<span class="pill ok">Ativo</span>'}</td>
+        <td class="right">${u.id!==profile.id?`<button class="btn ghost small" onclick="toggleUserActive('${u.id}')">${u.active===false?"Reativar":"Desativar"}</button>
+          <button class="btn ghost small" onclick="removeUserProfile('${u.id}')">Remover</button>`:'<span class="muted">você</span>'}</td>
+      </tr>`).join("")}</tbody></table></div>
+    <button class="btn" onclick="userForm()">+ Cadastrar usuário da equipe</button>
+  </div>
+
+  <div class="card" style="margin-top:16px"><h3>🦷 Tabela de procedimentos e preços</h3>
+    ${S.procedures.length?`<div class="table-wrap" style="box-shadow:none"><table style="min-width:420px">
+      <thead><tr><th>Procedimento</th><th>Preço</th><th></th></tr></thead><tbody>
+      ${S.procedures.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(p=>`<tr><td>${esc(p.name)}</td>
+        <td class="money">${fmtMoney(p.price)}</td>
+        <td class="right"><button class="btn ghost small" onclick="procForm('${p.id}')">Editar</button></td></tr>`).join("")}
+      </tbody></table></div>`
+    :`<p class="muted" style="margin-bottom:12px">Nenhum procedimento cadastrado. Carregue a tabela padrão com 18 procedimentos comuns e ajuste os preços.</p>`}
+    <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
+      <button class="btn ghost" onclick="loadDefaultProcedures()">Carregar tabela padrão (18 procedimentos)</button>
+      <button class="btn" onclick="procForm()">+ Novo procedimento</button>
+    </div>
+  </div>
+
+  <div class="grid c2" style="margin-top:16px">
+    <div class="card"><h3>💬 Modelos de mensagem do WhatsApp</h3>
+      <form id="wa-tpl-f">
+        ${Object.keys(WA_TEMPLATES_DEFAULT).map(k=>field(
+          {confirmacao:"Confirmação de atendimento",retorno:"Lembrete de retorno/limpeza",
+           cobranca:"Cobrança",aniversario:"Aniversário"}[k],
+          `<textarea name="${k}" rows="3">${esc(waTemplate(k))}</textarea>`,true)).join("")}
+        <p class="muted">Variáveis: {nome} {clinica} {procedimento} {data} {hora} {dentista} {valor}</p>
+        <div class="modal-actions"><button class="btn" type="submit">Salvar modelos</button></div>
+      </form>
+    </div>
+    <div class="card"><h3>🔌 API oficial do WhatsApp (Meta)</h3>
+      <p class="muted" style="margin-bottom:12px">Preencha quando a clínica contratar a API oficial e os modelos forem aprovados pela Meta. Até lá, o envio é assistido pelo WhatsApp da clínica.</p>
+      <form id="wa-api-f"><div class="form-grid">
+        ${field("Número do WhatsApp da clínica",inp("waNumber",c.waNumber,"tel"))}
+        ${field("Phone Number ID",inp("waPhoneId",c.waPhoneId))}
+        ${field("WABA ID (conta WhatsApp Business)",inp("waWabaId",c.waWabaId),true)}
+      </div>
+      <div class="modal-actions"><button class="btn" type="submit">Salvar</button></div></form>
+      <h3 style="margin-top:22px">💾 Backup dos dados</h3>
+      <p class="muted" style="margin-bottom:12px">Salve um arquivo com todos os dados da clínica ou restaure um backup anterior. Restaurar substitui os dados atuais.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn" onclick="exportBackup()">Salvar arquivo de backup</button>
+        <label class="btn ghost" style="margin:0">Subir um backup
+          <input type="file" accept=".json,application/json" class="hidden" onchange="importBackupFile(this)"></label>
+      </div>
+    </div>
+  </div>
+  <script>
+    document.getElementById('clinic-f').onsubmit=async e=>{e.preventDefault();const d=formData(e.target);
+      d.convenios=d.convenios.split('\\n').map(s=>s.trim()).filter(Boolean);
+      d.returnMonths=Number(d.returnMonths)||6;
+      if(await guarded(()=>saveClinic(d),'Dados da clínica salvos.'))render()};
+    document.getElementById('wa-tpl-f').onsubmit=async e=>{e.preventDefault();const d=formData(e.target);
+      if(await guarded(()=>saveClinic({waTemplates:d}),'Modelos salvos.'))render()};
+    document.getElementById('wa-api-f').onsubmit=async e=>{e.preventDefault();const d=formData(e.target);
+      if(await guarded(()=>saveClinic(d),'Dados da API salvos.'))render()};
+  <\/script>`;
+}
+const saveClinic=patch=>db.collection("config").doc("clinic").set({...S.clinic,...patch},{merge:true});
+function uploadClinicImage(input,kind){
+  const file=input.files[0];if(!file)return;
+  if(!file.type.startsWith("image/")){toast("Selecione um arquivo de imagem.",true);return}
+  const reader=new FileReader();
+  reader.onload=()=>{
+    const img=new Image();
+    img.onload=async()=>{
+      const maxW=kind==="logo"?600:1240;
+      const scale=Math.min(1,maxW/img.width);
+      const canvas=document.createElement("canvas");
+      canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale);
+      canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);
+      const dataUrl=canvas.toDataURL(kind==="logo"?"image/png":"image/jpeg",0.85);
+      if(dataUrl.length>900000){toast("Imagem muito grande mesmo após compressão. Use uma imagem menor.",true);return}
+      if(await guarded(()=>saveClinic({[kind]:dataUrl}),kind==="logo"?"Logo atualizada.":"Papel timbrado atualizado."))render();
+    };
+    img.src=reader.result;
+  };
+  reader.readAsDataURL(file);
+}
+async function removeClinicImage(kind){
+  if(await confirmBox("Remover imagem","Deseja remover esta imagem das configurações?","Remover"))
+    if(await guarded(()=>saveClinic({[kind]:""}),"Imagem removida."))render();
+}
+async function loadDefaultProcedures(){
+  if(S.procedures.length&&!await confirmBox("Carregar tabela padrão",
+    "Já existem procedimentos cadastrados. Adicionar os 18 da tabela padrão mesmo assim?","Adicionar"))return;
+  await guarded(async()=>{
+    for(const[name,price]of DEFAULT_PROCEDURES)
+      if(!S.procedures.some(p=>p.name===name))await save("procedures",{id:uid(),name,price});
+  },"Tabela padrão carregada. Ajuste os preços conforme a clínica.");
+  render();
+}
+function procForm(id){
+  const p=S.procedures.find(x=>x.id===id)||{};
+  openModal(`<h2>${id?"Editar procedimento":"Novo procedimento"}</h2>
+  <form id="proc-f"><div class="form-grid">
+    ${field("Nome *",inp("name",p.name,"text","required"),true)}
+    ${field("Preço (R$)",inp("price",p.price,"number",'min="0" step="0.01"'))}
+  </div>
+  <div class="modal-actions">
+    ${id?`<button type="button" class="btn danger" onclick="deleteProc('${id}')">Excluir</button>`:""}
+    <button type="button" class="btn ghost" onclick="closeModal()">Cancelar</button>
+    <button class="btn" type="submit">Salvar</button>
+  </div></form>`);
+  $("#proc-f").onsubmit=async e=>{
+    e.preventDefault();const d=formData(e.target);
+    if(await guarded(()=>save("procedures",{...p,...d,id:p.id||uid(),price:parseMoney(d.price)}),"Procedimento salvo."))
+      {closeModal();render()}
+  };
+}
+async function deleteProc(id){
+  if(await confirmBox("Excluir procedimento","Deseja excluir este procedimento da tabela?","Excluir"))
+    if(await guarded(()=>removeDoc("procedures",id),"Procedimento excluído.")){closeModal();render()}
+}
+
+/* ================= equipe e acessos (só administrador cria contas) ================= */
+function userForm(){
+  openModal(`<h2>Cadastrar usuário da equipe</h2>
+  <p class="muted" style="margin-bottom:14px">A conta é criada no Firebase Authentication com o e-mail e a senha temporária abaixo.
+  Passe a senha para a pessoa e peça para ela trocar em “Esqueci minha senha” no primeiro acesso.</p>
+  <form id="user-f"><div class="form-grid">
+    ${field("Nome completo *",inp("name","","text","required"),true)}
+    ${field("E-mail *",inp("email","","email","required"))}
+    ${field("Senha temporária * (mín. 6 caracteres)",inp("password","","text",'required minlength="6"'))}
+    ${field("Cargo *",sel("role",[["dentista","Dentista"],["recepcao","Recepção"],["administrador","Administrador"]],"dentista"))}
+    ${field("Especialidade (dentista)",inp("specialty","","text",'placeholder="Implantodontia, Ortodontia…"'))}
+    ${field("CRO (dentista)",inp("cro","","text",'placeholder="Ex.: CRO-DF 12345"'))}
+    ${field("Comissão % (dentista)",inp("commission","","number",'min="0" max="100" step="0.5"'))}
+  </div>
+  <div class="modal-actions"><button type="button" class="btn ghost" onclick="closeModal()">Cancelar</button>
+  <button class="btn" type="submit">Criar conta</button></div></form>`,true);
+  $("#user-f").onsubmit=async e=>{
+    e.preventDefault();const d=formData(e.target);
+    if(!isAdmin()){toast("Somente o administrador pode criar contas.",true);return}
+    const btn=e.target.querySelector('[type="submit"]');btn.disabled=true;btn.textContent="Criando…";
+    let secondary=null;
+    try{
+      /* instância secundária: cria a conta sem derrubar a sessão do administrador */
+      secondary=firebase.initializeApp(firebaseConfig,"secondary-"+Date.now());
+      const cred=await secondary.auth().createUserWithEmailAndPassword(d.email.trim(),d.password);
+      const prof={name:d.name.trim(),email:d.email.trim().toLowerCase(),role:d.role,active:true,
+        createdAt:new Date().toISOString()};
+      if(d.role==="dentista"){prof.specialty=d.specialty||"";prof.cro=d.cro||"";
+        prof.commission=Number(d.commission)||0}
+      /* administrador e recepção NÃO têm especialidade, CRO nem comissão */
+      await db.collection("users").doc(cred.user.uid).set(prof);
+      await secondary.auth().signOut();
+      toast("Conta criada para "+prof.name+" ("+roleLabel(prof.role)+").");
+      closeModal();render();
+    }catch(err){
+      const map={"auth/email-already-in-use":"Este e-mail já tem conta. Se a pessoa já foi cadastrada, ela pode entrar ou redefinir a senha.",
+        "auth/weak-password":"Senha muito fraca: use ao menos 6 caracteres.",
+        "auth/invalid-email":"E-mail inválido."};
+      toast(map[err.code]||("Não foi possível criar a conta: "+err.message),true);
+    }finally{
+      if(secondary)try{await secondary.delete()}catch(e){}
+      btn.disabled=false;btn.textContent="Criar conta";
+    }
+  };
+}
+async function toggleUserActive(id){
+  const u=userById(id);if(!u||!isAdmin())return;
+  if(await guarded(()=>save("users",{...u,active:u.active===false}),
+    u.active===false?"Usuário reativado.":"Usuário desativado — ele não consegue mais entrar."))render();
+}
+async function removeUserProfile(id){
+  const u=userById(id);if(!u||!isAdmin())return;
+  if(!await confirmBox("Remover usuário",
+    "Remover o perfil de "+u.name+" do sistema? Para bloquear o login por completo, apague também a conta em Firebase Authentication > Users.",
+    "Remover perfil"))return;
+  if(await guarded(()=>removeDoc("users",id),"Perfil removido."))render();
+}
+
+/* ================= backup (somente administrador) ================= */
+function exportBackup(){
+  if(!isAdmin()){toast("Somente o administrador pode gerar backup.",true);return}
+  const data={clinic:S.clinic,users:S.users,patients:S.patients,appointments:S.appointments,
+    clinical_notes:S.notes,treatments:S.treatments,financial:S.financial,inventory:S.inventory,
+    stock_moves:S.moves,lab_orders:S.lab,documents:S.documents,invoices:S.invoices,
+    procedures:S.procedures,whatsapp_messages:S.whatsapp,odontogram:S.odontogram};
+  const payload={app:"clinica-odontologica",version:1,exportedAt:new Date().toISOString(),
+    clinicName:clinicName(),data};
+  downloadBlob(new Blob([JSON.stringify(payload,null,2)],{type:"application/json"}),
+    "backup-clinica-"+todayISO()+".json");
+  toast("Arquivo de backup gerado com todos os dados da clínica.");
+}
+function importBackupFile(input){
+  const file=input.files[0];if(!file)return;
+  if(!isAdmin()){toast("Somente o administrador pode restaurar backup.",true);return}
+  const reader=new FileReader();
+  reader.onload=async()=>{
+    let obj=null;
+    try{obj=JSON.parse(reader.result)}catch(e){}
+    const v=validateBackup(obj);
+    if(!v.ok){toast(v.error+" Nada foi alterado.",true);input.value="";return}
+    const d=obj.data;
+    const summary=`Clínica: ${obj.clinicName||"—"}\nGerado em: ${fmtDate((obj.exportedAt||"").slice(0,10))}\n`+
+      `Pacientes: ${d.patients.length} · Agenda: ${d.appointments.length} · Financeiro: ${d.financial.length}\n`+
+      `Estoque: ${d.inventory.length} · Laboratório: ${d.lab_orders.length} · Documentos: ${d.documents.length} · Notas: ${d.invoices.length}`;
+    if(!await confirmBox("Restaurar backup",
+      summary+"\n\nRestaurar SUBSTITUI todos os dados atuais pelos do arquivo. Deseja continuar?","Restaurar backup")){
+      input.value="";return}
+    const ok=await guarded(async()=>{
+      const collMap={users:"users",patients:"patients",appointments:"appointments",
+        clinical_notes:"clinical_notes",treatments:"treatments",financial:"financial",
+        inventory:"inventory",stock_moves:"stock_moves",lab_orders:"lab_orders",
+        documents:"documents",invoices:"invoices",procedures:"procedures",
+        whatsapp_messages:"whatsapp_messages",odontogram:"odontogram"};
+      for(const key of Object.keys(collMap)){
+        const existing=await db.collection(collMap[key]).get();
+        const batch=db.batch();
+        existing.docs.forEach(doc=>batch.delete(doc.ref));
+        await batch.commit();
+        for(const item of d[key])if(item&&item.id)await db.collection(collMap[key]).doc(item.id).set(item);
+      }
+      if(d.clinic)await db.collection("config").doc("clinic").set(d.clinic);
+    },"Backup restaurado com sucesso.");
+    input.value="";
+    if(ok)render();
+  };
+  reader.readAsText(file);
+}
+
+/* ================= início ================= */
+if(initFirebase()){
+  showSetupBox();
+  auth.onAuthStateChanged(onAuthChanged);
+}
+</script>
+</body>
+</html>
